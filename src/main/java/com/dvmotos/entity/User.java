@@ -10,22 +10,22 @@ import java.util.Collection;
 import java.util.List;
 
 @Entity
-@Table(name = "usuarios")
+@Table(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Usuario extends BaseEntity implements UserDetails {
+public class User extends BaseEntity implements UserDetails {
 
     @Column(nullable = false, length = 100)
-    private String nome;
+    private String name;
 
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(name = "senha_hash", nullable = false)
-    private String senhaHash;
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -33,9 +33,8 @@ public class Usuario extends BaseEntity implements UserDetails {
 
     @Column(nullable = false)
     @Builder.Default
-    private Boolean ativo = true;
+    private Boolean active = true;
 
-    // UserDetails implementation
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
@@ -43,7 +42,7 @@ public class Usuario extends BaseEntity implements UserDetails {
 
     @Override
     public String getPassword() {
-        return senhaHash;
+        return passwordHash;
     }
 
     @Override
@@ -58,7 +57,7 @@ public class Usuario extends BaseEntity implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return ativo;
+        return active;
     }
 
     @Override
@@ -68,6 +67,6 @@ public class Usuario extends BaseEntity implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return ativo;
+        return active;
     }
 }
