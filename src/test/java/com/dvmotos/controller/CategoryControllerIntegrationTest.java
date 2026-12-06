@@ -5,6 +5,8 @@ import com.dvmotos.entity.Category;
 import com.dvmotos.entity.Role;
 import com.dvmotos.entity.User;
 import com.dvmotos.repository.CategoryRepository;
+import com.dvmotos.repository.ProductRepository;
+import com.dvmotos.repository.StockMovementRepository;
 import com.dvmotos.repository.UserRepository;
 import com.dvmotos.security.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -38,6 +40,12 @@ class CategoryControllerIntegrationTest {
     private CategoryRepository categoryRepository;
 
     @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private StockMovementRepository stockMovementRepository;
+
+    @Autowired
     private UserRepository userRepository;
 
     @Autowired
@@ -51,6 +59,8 @@ class CategoryControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        stockMovementRepository.deleteAll();
+        productRepository.deleteAll();
         categoryRepository.deleteAll();
         userRepository.deleteAll();
 
