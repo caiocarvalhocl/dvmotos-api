@@ -24,7 +24,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Fill in `.env` first. Generate the JWT secret with `openssl rand -base64 64`. The API listens on `http://localhost:8080/api` and Swagger UI is at `http://localhost:8080/api/swagger-ui.html`.
+Fill in `.env` first. `JWT_SECRET` must be a Base64 string of at least 32 bytes; generate it with `openssl rand -base64 64`. The API listens on `http://localhost:8080/api` and Swagger UI is at `http://localhost:8080/api/swagger-ui.html`.
 
 ## Run locally
 
@@ -59,7 +59,7 @@ Dependabot checks Maven, GitHub Actions and Docker dependencies weekly.
 
 ## Using it with the frontend
 
-Start the API as above, then run the frontend from the `dvmotos` repository with `npm start`. Its development environment points at `http://localhost:8080/api`. The frontend's Cypress suite expects this API running with an H2 profile, as described in that repository's README.
+Start the API as above, then run `npm install && npm start` inside the `frontend/` folder of the `dvmotos` repository. Its development environment points at `http://localhost:8080/api`. The frontend's Cypress suite expects this API running with an H2 profile, as described in that repository's README.
 
 ## History
 
