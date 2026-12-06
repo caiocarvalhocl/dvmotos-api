@@ -10,7 +10,7 @@ The Angular frontend lives in [caiocarvalhocl/dvmotos](https://github.com/caioca
 - Clients and vehicles, including old and Mercosul license plate validation.
 - Products with categories, a low-stock listing and a stock movement history.
 - Service orders with service and part items, and status transitions (open, in progress, waiting for parts, completed, cancelled).
-- Schema and seed data versioned with Flyway. The initial admin user is created from environment variables on first start.
+- Schema and seed data versioned with Flyway. The users seeded by `V1` are disabled by `V2` unless their password was already changed, and the initial admin is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` on first start.
 - OpenAPI documentation with Swagger UI.
 
 ## Stack
