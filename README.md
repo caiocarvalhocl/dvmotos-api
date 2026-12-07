@@ -1,6 +1,6 @@
 # DV Motos API
 
-REST API for a motorcycle workshop: clients, vehicles, parts inventory and service orders. Built with Java 21 and Spring Boot 3.2, with PostgreSQL and Flyway migrations.
+REST API for a motorcycle workshop: clients, vehicles, parts inventory and service orders. Built with Java 21 and Spring Boot 3.5, with PostgreSQL and Flyway migrations.
 
 The Angular frontend lives in [caiocarvalhocl/dvmotos](https://github.com/caiocarvalhocl/dvmotos), where it runs as a public demo with an in-memory API. This repository is the real backend that the frontend talks to outside demo mode.
 
@@ -122,7 +122,7 @@ Errors come as JSON with `timestamp`, `status`, `error` and `message`; validatio
 
 ## Stack
 
-Java 21, Spring Boot 3.2, Spring Security, Spring Data JPA, PostgreSQL 16, Flyway, JJWT, springdoc-openapi, JUnit 5, H2 for tests, Docker, GitHub Actions.
+Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA, PostgreSQL 16, Flyway, JJWT, springdoc-openapi, JUnit 5, H2 for tests, Docker, GitHub Actions.
 
 ## Run with Docker
 
