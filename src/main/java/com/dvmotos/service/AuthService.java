@@ -41,7 +41,7 @@ public class AuthService {
             throw new BusinessException("Usuário inativo. Contate o administrador.");
         }
 
-        if (jwtService.isTokenValid(refreshToken, user)) {
+        if (jwtService.isTokenValid(refreshToken, user, jwtService.getTypeRefresh())) {
             String newToken = jwtService.generateToken(user);
             return AuthResponse.builder()
                     .token(newToken).refreshToken(refreshToken).type("Bearer")
