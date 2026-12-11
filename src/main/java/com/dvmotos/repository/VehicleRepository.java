@@ -22,11 +22,13 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     Page<Vehicle> findByActive(Boolean active, Pageable pageable);
 
-    @Query("SELECT v FROM Vehicle v WHERE LOWER(v.licensePlate) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(v.brand) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(v.model) LIKE LOWER(CONCAT('%', :search, '%'))")
-    Page<Vehicle> searchAll(@Param("search") String search, Pageable pageable);
+    @Query("SELECT v FROM Vehicle v WHERE LOWER(v.licensePlate) LIKE LOWER(CONCAT('%', :plateSearch, '%')) OR LOWER(v.brand) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(v.model) LIKE LOWER(CONCAT('%', :search, '%'))")
+    Page<Vehicle> searchAll(@Param("search") String search, @Param("plateSearch") String plateSearch,
+            Pageable pageable);
 
-    @Query("SELECT v FROM Vehicle v WHERE v.active = :active AND (LOWER(v.licensePlate) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(v.brand) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(v.model) LIKE LOWER(CONCAT('%', :search, '%')))")
-    Page<Vehicle> searchWithStatus(@Param("search") String search, @Param("active") Boolean active, Pageable pageable);
+    @Query("SELECT v FROM Vehicle v WHERE v.active = :active AND (LOWER(v.licensePlate) LIKE LOWER(CONCAT('%', :plateSearch, '%')) OR LOWER(v.brand) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(v.model) LIKE LOWER(CONCAT('%', :search, '%')))")
+    Page<Vehicle> searchWithStatus(@Param("search") String search, @Param("plateSearch") String plateSearch,
+            @Param("active") Boolean active, Pageable pageable);
 
     Page<Vehicle> findByActiveTrue(Pageable pageable);
 

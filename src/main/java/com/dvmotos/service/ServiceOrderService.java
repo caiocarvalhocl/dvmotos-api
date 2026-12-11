@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -39,9 +38,10 @@ public class ServiceOrderService {
         boolean hasSearch = search != null && !search.trim().isEmpty();
 
         if (hasSearch && status != null) {
-            orders = serviceOrderRepository.searchWithStatus(search.trim(), status, pageable);
+            orders = serviceOrderRepository.searchWithStatus(search.trim(), search.trim().replace("-", ""), status,
+                    pageable);
         } else if (hasSearch) {
-            orders = serviceOrderRepository.searchAll(search.trim(), pageable);
+            orders = serviceOrderRepository.searchAll(search.trim(), search.trim().replace("-", ""), pageable);
         } else if (status != null) {
             orders = serviceOrderRepository.findByStatus(status, pageable);
         } else {
