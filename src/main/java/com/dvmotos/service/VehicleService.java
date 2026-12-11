@@ -29,9 +29,10 @@ public class VehicleService {
         boolean hasSearch = search != null && !search.trim().isEmpty();
 
         if (hasSearch && active != null) {
-            vehicles = vehicleRepository.searchWithStatus(search.trim(), active, pageable);
+            vehicles = vehicleRepository.searchWithStatus(search.trim(), search.trim().replace("-", ""), active,
+                    pageable);
         } else if (hasSearch) {
-            vehicles = vehicleRepository.searchAll(search.trim(), pageable);
+            vehicles = vehicleRepository.searchAll(search.trim(), search.trim().replace("-", ""), pageable);
         } else if (active != null) {
             vehicles = vehicleRepository.findByActive(active, pageable);
         } else {
@@ -47,8 +48,10 @@ public class VehicleService {
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", id)));
     }
 
+    @Transactional(readOnly = true)
     public VehicleResponse findByLicensePlate(String licensePlate) {
-        return VehicleResponse.fromEntity(vehicleRepository.findByLicensePlate(licensePlate.toUpperCase())
+        return VehicleResponse.fromEntity(vehicleRepository
+                .findByLicensePlate(licensePlate.toUpperCase().replace("-", ""))
                 .orElseThrow(
                         () -> new ResourceNotFoundException("Veículo não encontrado com a placa: " + licensePlate)));
     }
@@ -63,7 +66,8 @@ public class VehicleService {
     public VehicleResponse create(VehicleRequest request) {
         Client client = clientRepository.findById(request.getClientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Client", request.getClientId()));
-        String plate = request.getLicensePlate().toUpperCase();
+
+        String plate = request.getLicensePlate().toUpperCase().replace("-", "");
         if (vehicleRepository.existsByLicensePlate(plate)) {
             throw new BusinessException("Um veículo com esta placa já existe");
         }
@@ -85,7 +89,7 @@ public class VehicleService {
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", id));
         Client client = clientRepository.findById(request.getClientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Client", request.getClientId()));
-        String plate = request.getLicensePlate().toUpperCase();
+        String plate = request.getLicensePlate().toUpperCase().replace("-", "");
         if (!plate.equals(vehicle.getLicensePlate()) && vehicleRepository.existsByLicensePlate(plate)) {
             throw new BusinessException("Um veículo com esta placa já existe");
         }
