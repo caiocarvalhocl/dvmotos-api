@@ -10,7 +10,7 @@ public class StockMovementRequest {
     private MovementType type;
 
     @NotNull(message = "Quantidade é obrigatória")
-    @Min(value = 1, message = "Quantidade deve ser maior que zero")
+    @Min(value = 0, message = "Quantidade deve ser maior ou igual a zero")
     private Integer quantity;
 
     @Size(max = 255, message = "Motivo deve ter no máximo 255 caracteres")
