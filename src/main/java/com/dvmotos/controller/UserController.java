@@ -87,8 +87,8 @@ public class UserController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Deactivate user")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        userService.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
+        userService.delete(id, currentUser.getId());
         return ResponseEntity.noContent().build();
     }
 
@@ -102,8 +102,8 @@ public class UserController {
     @PatchMapping("/{id}/toggle-status")
     @Operation(summary = "Toggle user active status")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponse> toggleStatus(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.toggleStatus(id));
+    public ResponseEntity<UserResponse> toggleStatus(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(userService.toggleStatus(id, currentUser.getId()));
     }
 
     @PatchMapping("/{id}/password")

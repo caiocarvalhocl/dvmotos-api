@@ -113,7 +113,8 @@ public class UserService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, Long currentUserId) {
+        ensureNotSelf(id, currentUserId);
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         user.setActive(false);
         userRepository.save(user);
@@ -127,7 +128,8 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse toggleStatus(Long id) {
+    public UserResponse toggleStatus(Long id, Long currentUserId) {
+        ensureNotSelf(id, currentUserId);
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         user.setActive(!user.getActive());
         return UserResponse.fromEntity(userRepository.save(user));
@@ -141,5 +143,11 @@ public class UserService {
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
+    }
+
+    private void ensureNotSelf(Long id, Long currentUserId) {
+        if (id.equals(currentUserId)) {
+            throw new BusinessException("You cannot perform this action on your own account");
+        }
     }
 }
