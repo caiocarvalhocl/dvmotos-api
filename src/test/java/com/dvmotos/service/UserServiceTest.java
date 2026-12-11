@@ -82,7 +82,7 @@ class UserServiceTest {
 
       assertThatThrownBy(() -> userService.create(userRequest))
           .isInstanceOf(BusinessException.class)
-          .hasMessageContaining("Email already registered");
+          .hasMessageContaining("E-mail já cadastrado");
 
       verify(userRepository, never()).save(any());
     }
@@ -95,7 +95,7 @@ class UserServiceTest {
 
       assertThatThrownBy(() -> userService.create(userRequest))
           .isInstanceOf(BusinessException.class)
-          .hasMessageContaining("Password is required");
+          .hasMessageContaining("A senha é obrigatória");
     }
 
     @Test
@@ -140,7 +140,7 @@ class UserServiceTest {
 
       assertThatThrownBy(() -> userService.changeMyPassword(1L, "senhaErrada", "novaSenha"))
           .isInstanceOf(BusinessException.class)
-          .hasMessageContaining("Current password is incorrect");
+          .hasMessageContaining("Senha atual incorreta");
 
       verify(userRepository, never()).save(any());
     }
@@ -153,7 +153,7 @@ class UserServiceTest {
 
       assertThatThrownBy(() -> userService.changeMyPassword(1L, "senhaAtual", "123"))
           .isInstanceOf(BusinessException.class)
-          .hasMessageContaining("at least 6 characters");
+          .hasMessageContaining("no mínimo 6 caracteres");
     }
   }
 
@@ -190,7 +190,7 @@ class UserServiceTest {
     void shouldNotToggleOwnStatus() {
       assertThatThrownBy(() -> userService.toggleStatus(1L, 1L))
           .isInstanceOf(BusinessException.class)
-          .hasMessageContaining("your own account");
+          .hasMessageContaining("própria conta");
 
       verify(userRepository, never()).save(any());
     }
@@ -205,7 +205,7 @@ class UserServiceTest {
     void shouldNotDeactivateOwnAccount() {
       assertThatThrownBy(() -> userService.delete(1L, 1L))
           .isInstanceOf(BusinessException.class)
-          .hasMessageContaining("your own account");
+          .hasMessageContaining("própria conta");
 
       verify(userRepository, never()).save(any());
     }
