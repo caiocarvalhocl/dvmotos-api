@@ -168,7 +168,7 @@ class UserServiceTest {
       when(userRepository.findById(1L)).thenReturn(Optional.of(user));
       when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
 
-      UserResponse result = userService.toggleStatus(1L);
+      UserResponse result = userService.toggleStatus(1L, 2L);
 
       assertThat(result.getActive()).isFalse();
     }
@@ -180,9 +180,34 @@ class UserServiceTest {
       when(userRepository.findById(1L)).thenReturn(Optional.of(user));
       when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
 
-      UserResponse result = userService.toggleStatus(1L);
+      UserResponse result = userService.toggleStatus(1L, 2L);
 
       assertThat(result.getActive()).isTrue();
+    }
+
+    @Test
+    @DisplayName("deve impedir que o usuário altere o próprio status")
+    void shouldNotToggleOwnStatus() {
+      assertThatThrownBy(() -> userService.toggleStatus(1L, 1L))
+          .isInstanceOf(BusinessException.class)
+          .hasMessageContaining("your own account");
+
+      verify(userRepository, never()).save(any());
+    }
+  }
+
+  @Nested
+  @DisplayName("delete")
+  class Delete {
+
+    @Test
+    @DisplayName("deve impedir que o usuário desative a própria conta")
+    void shouldNotDeactivateOwnAccount() {
+      assertThatThrownBy(() -> userService.delete(1L, 1L))
+          .isInstanceOf(BusinessException.class)
+          .hasMessageContaining("your own account");
+
+      verify(userRepository, never()).save(any());
     }
   }
 }
