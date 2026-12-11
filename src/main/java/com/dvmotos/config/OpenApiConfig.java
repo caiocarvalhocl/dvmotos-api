@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
         info = @Info(
                 title = "DV Motos API",
                 version = "1.0",
-                description = "API do Sistema de Gestão DV Motos",
+                description = "DV Motos Management System API",
                 contact = @Contact(
                         name = "DV Motos",
                         email = "contato@dvmotos.com.br"
