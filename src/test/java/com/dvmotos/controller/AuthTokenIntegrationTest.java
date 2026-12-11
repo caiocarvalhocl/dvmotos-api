@@ -8,6 +8,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -90,6 +91,29 @@ class AuthTokenIntegrationTest {
         refresh(jwtService.generateRefreshToken(operator))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("não deve permitir login de usuário desativado")
+    void shouldRejectLoginForDeactivatedUser() throws Exception {
+        operator.setActive(false);
+        operator = userRepository.save(operator);
+
+        mockMvc.perform(post("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email": "auth-operator@test.com", "password": "secret123"}
+                        """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("E-mail ou senha incorretos"));
+    }
+
+    @Test
+    @DisplayName("deve responder acesso negado quando o perfil não permite a ação")
+    void shouldReturnForbiddenForActionNotAllowedByRole() throws Exception {
+        mockMvc.perform(get("/users").header("Authorization", "Bearer " + jwtService.generateToken(operator)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("Acesso negado"));
     }
 
     private User save(String email, Role role) {
