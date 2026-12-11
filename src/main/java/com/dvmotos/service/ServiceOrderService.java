@@ -233,7 +233,7 @@ public class ServiceOrderService {
 
         // Se for peça, vincula produto e baixa estoque
         if (req.getType() == ServiceOrderItemType.PART && req.getProductId() != null) {
-            Product product = productRepository.findById(req.getProductId())
+            Product product = productRepository.findByIdWithLock(req.getProductId())
                     .orElseThrow(() -> new ResourceNotFoundException("Product", req.getProductId()));
             item.setProduct(product);
 

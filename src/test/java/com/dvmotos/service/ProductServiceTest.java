@@ -227,7 +227,7 @@ class ProductServiceTest {
       request.setQuantity(20);
       request.setReason("Compra fornecedor");
 
-      when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+      when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
       when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
       when(stockMovementRepository.save(any(StockMovement.class))).thenAnswer(i -> {
         StockMovement mov = i.getArgument(0);
