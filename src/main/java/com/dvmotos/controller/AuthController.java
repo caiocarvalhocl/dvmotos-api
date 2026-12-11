@@ -13,19 +13,19 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
-@Tag(name = "Autenticação", description = "Endpoints de autenticação")
+@Tag(name = "Authentication", description = "Authentication endpoints")
 public class AuthController {
 
     private final AuthService authService;
 
     @PostMapping("/login")
-    @Operation(summary = "Realizar login", description = "Autentica o usuário e retorna o token JWT")
+    @Operation(summary = "Log in", description = "Authenticates the user and returns the JWT token")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
     }
 
     @PostMapping("/refresh")
-    @Operation(summary = "Renovar token", description = "Renova o token JWT usando o refresh token")
+    @Operation(summary = "Refresh token", description = "Renews the JWT token using the refresh token")
     public ResponseEntity<AuthResponse> refreshToken(@RequestParam String refreshToken) {
         return ResponseEntity.ok(authService.refreshToken(refreshToken));
     }
