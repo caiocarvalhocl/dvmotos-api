@@ -15,6 +15,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -298,6 +300,44 @@ class ProductServiceTest {
       assertThat(result.getPreviousQuantity()).isEqualTo(50);
       assertThat(result.getNewQuantity()).isEqualTo(30);
       assertThat(result.getType()).isEqualTo(MovementType.ADJUSTMENT);
+    }
+
+    @Test
+    @DisplayName("deve fazer ajuste de estoque para zero")
+    void shouldAdjustStockToZero() {
+      StockMovementRequest request = new StockMovementRequest();
+      request.setType(MovementType.ADJUSTMENT);
+      request.setQuantity(0);
+      request.setReason("Ajuste inventário");
+
+      when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
+      when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
+      when(stockMovementRepository.save(any(StockMovement.class))).thenAnswer(i -> {
+        StockMovement mov = i.getArgument(0);
+        mov.setId(1L);
+        return mov;
+      });
+
+      StockMovementResponse result = productService.addStockMovement(1L, request, user);
+
+      assertThat(result.getPreviousQuantity()).isEqualTo(50);
+      assertThat(result.getNewQuantity()).isEqualTo(0);
+      assertThat(result.getType()).isEqualTo(MovementType.ADJUSTMENT);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = MovementType.class, names = { "IN", "OUT" })
+    @DisplayName("deve recusar entrada ou saída com quantidade zero")
+    void shouldRejectZeroQuantityForEntryAndExit(MovementType type) {
+      StockMovementRequest request = new StockMovementRequest();
+      request.setType(type);
+      request.setQuantity(0);
+
+      assertThatThrownBy(() -> productService.addStockMovement(1L, request, user))
+          .isInstanceOf(BusinessException.class)
+          .hasMessage("Quantidade deve ser maior que zero");
+
+      verifyNoInteractions(stockMovementRepository);
     }
   }
 
