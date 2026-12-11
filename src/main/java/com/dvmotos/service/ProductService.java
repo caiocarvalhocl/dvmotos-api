@@ -144,19 +144,12 @@ public class ProductService {
 
     @Transactional
     public StockMovementResponse addStockMovement(Long productId, StockMovementRequest request, User currentUser) {
-        Product product;
-
         if (request.getType() != MovementType.ADJUSTMENT && request.getQuantity() == 0) {
             throw new BusinessException("Quantidade deve ser maior que zero");
         }
 
-        if (request.getType() == MovementType.OUT || request.getType() == MovementType.ADJUSTMENT) {
-            product = productRepository.findByIdWithLock(productId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Product", productId));
-        } else {
-            product = productRepository.findById(productId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Product", productId));
-        }
+        Product product = productRepository.findByIdWithLock(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", productId));
 
         int previousQty = product.getStockQuantity();
         int newQty;

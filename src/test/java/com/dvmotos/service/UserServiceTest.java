@@ -5,7 +5,6 @@ import com.dvmotos.dto.response.UserResponse;
 import com.dvmotos.entity.Role;
 import com.dvmotos.entity.User;
 import com.dvmotos.exception.BusinessException;
-import com.dvmotos.exception.ResourceNotFoundException;
 import com.dvmotos.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
