@@ -4,6 +4,7 @@ import com.dvmotos.category.Category;
 import com.dvmotos.category.CategoryRepository;
 import com.dvmotos.exception.BusinessException;
 import com.dvmotos.exception.ResourceNotFoundException;
+import com.dvmotos.serviceorder.ServiceOrder;
 import com.dvmotos.user.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -139,6 +140,12 @@ public class ProductService {
 
     @Transactional
     public StockMovementResponse addStockMovement(Long productId, StockMovementRequest request, User currentUser) {
+        return addStockMovement(productId, request, currentUser, null);
+    }
+
+    @Transactional
+    public StockMovementResponse addStockMovement(Long productId, StockMovementRequest request, User currentUser,
+            ServiceOrder serviceOrder) {
         if (request.type() != MovementType.ADJUSTMENT && request.quantity() == 0) {
             throw new BusinessException("Quantidade deve ser maior que zero");
         }
@@ -174,6 +181,7 @@ public class ProductService {
                 .newQuantity(newQty)
                 .reason(request.reason())
                 .user(currentUser)
+                .serviceOrder(serviceOrder)
                 .build();
 
         product.setStockQuantity(newQty);

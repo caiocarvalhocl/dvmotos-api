@@ -275,8 +275,8 @@ class StockConcurrencyTest {
     }
 
     private void cleanDatabase() {
-        serviceOrderRepository.deleteAll();
         stockMovementRepository.deleteAll();
+        serviceOrderRepository.deleteAll();
         productRepository.deleteAll();
         vehicleRepository.deleteAll();
         clientRepository.deleteAll();

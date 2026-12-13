@@ -76,19 +76,9 @@ public class ServiceOrderService {
 
     @Transactional
     public ServiceOrderResponse create(ServiceOrderRequest request, User authenticatedUser) {
-        Client client = clientRepository.findById(request.clientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
-
-        if (!client.getActive()) throw new BusinessException("Não é possível abrir uma OS para um cliente inativo");
-
-        Vehicle vehicle = vehicleRepository.findById(request.vehicleId())
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", request.vehicleId()));
-
-        if (!vehicle.getActive()) throw new BusinessException("Não é possível abrir uma OS para um veículo inativo");
-
-        if (!vehicle.getClient().getId().equals(client.getId())) {
-            throw new BusinessException("O veículo não pertence ao cliente selecionado");
-        }
+        Client client = getClientForCreation(request.clientId());
+        Vehicle vehicle = getVehicleForCreation(request.vehicleId());
+        assertVehicleBelongsToClient(vehicle, client);
 
         ServiceOrder order = ServiceOrder.builder()
                 .client(client)
@@ -119,23 +109,9 @@ public class ServiceOrderService {
         ServiceOrder order = getOrderForUpdate(id);
         assertEditable(order);
 
-        Client client = clientRepository.findById(request.clientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
-
-        if (!order.getClient().getId().equals(client.getId()) && !client.getActive()) {
-            throw new BusinessException("Cliente inativo");
-        }
-
-        Vehicle vehicle = vehicleRepository.findById(request.vehicleId())
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", request.vehicleId()));
-
-        if (!order.getVehicle().getId().equals(vehicle.getId()) && !vehicle.getActive()) {
-            throw new BusinessException("Veículo inativo");
-        }
-
-        if (!vehicle.getClient().getId().equals(client.getId())) {
-            throw new BusinessException("O veículo não pertence ao cliente selecionado");
-        }
+        Client client = getClientForUpdate(request.clientId(), order);
+        Vehicle vehicle = getVehicleForUpdate(request.vehicleId(), order);
+        assertVehicleBelongsToClient(vehicle, client);
 
         order.setClient(client);
         order.setVehicle(vehicle);
@@ -169,11 +145,7 @@ public class ServiceOrderService {
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("ServiceOrderItem", itemId));
 
-        // Estorna estoque se for peça com produto vinculado
-        if (item.getType() == ServiceOrderItemType.PART && item.getProduct() != null) {
-            doStockMovement(item.getProduct(), item.getQuantity(), MovementType.IN,
-                    "Estorno - Item removido da OS #" + osId, currentUser);
-        }
+        restoreItemStock(order, item, "Estorno - Item removido da OS #" + osId, currentUser);
 
         order.getItems().remove(item);
         serviceOrderItemRepository.delete(item);
@@ -205,10 +177,7 @@ public class ServiceOrderService {
         // Ao cancelar, estorna estoque de todas as peças
         if (newStatus == ServiceOrderStatus.CANCELLED) {
             for (ServiceOrderItem item : order.getItems()) {
-                if (item.getType() == ServiceOrderItemType.PART && item.getProduct() != null) {
-                    doStockMovement(item.getProduct(), item.getQuantity(), MovementType.IN,
-                            "Estorno - OS #" + id + " cancelada", currentUser);
-                }
+                restoreItemStock(order, item, "Estorno - OS #" + id + " cancelada", currentUser);
             }
         }
 
@@ -217,6 +186,52 @@ public class ServiceOrderService {
     }
 
     // ======================== PRIVATE HELPERS ========================
+
+    private Client getClientForCreation(Long clientId) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", clientId));
+
+        if (!client.getActive()) throw new BusinessException("Não é possível abrir uma OS para um cliente inativo");
+
+        return client;
+    }
+
+    private Vehicle getVehicleForCreation(Long vehicleId) {
+        Vehicle vehicle = vehicleRepository.findById(vehicleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", vehicleId));
+
+        if (!vehicle.getActive()) throw new BusinessException("Não é possível abrir uma OS para um veículo inativo");
+
+        return vehicle;
+    }
+
+    private Client getClientForUpdate(Long clientId, ServiceOrder order) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", clientId));
+
+        if (!order.getClient().getId().equals(client.getId()) && !client.getActive()) {
+            throw new BusinessException("Cliente inativo");
+        }
+
+        return client;
+    }
+
+    private Vehicle getVehicleForUpdate(Long vehicleId, ServiceOrder order) {
+        Vehicle vehicle = vehicleRepository.findById(vehicleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", vehicleId));
+
+        if (!order.getVehicle().getId().equals(vehicle.getId()) && !vehicle.getActive()) {
+            throw new BusinessException("Veículo inativo");
+        }
+
+        return vehicle;
+    }
+
+    private void assertVehicleBelongsToClient(Vehicle vehicle, Client client) {
+        if (!vehicle.getClient().getId().equals(client.getId())) {
+            throw new BusinessException("O veículo não pertence ao cliente selecionado");
+        }
+    }
 
     private ServiceOrder getOrderOrThrow(Long id) {
         return serviceOrderRepository.findById(id)
@@ -253,16 +268,23 @@ public class ServiceOrderService {
 
             item.setProduct(product);
 
-            doStockMovement(product, req.quantity(), MovementType.OUT,
+            doStockMovement(order, product, req.quantity(), MovementType.OUT,
                     "Saída automática - OS #" + order.getId(), currentUser);
         }
 
         order.getItems().add(item);
     }
 
-    private void doStockMovement(Product product, int quantity, MovementType type, String reason, User currentUser) {
+    private void restoreItemStock(ServiceOrder order, ServiceOrderItem item, String reason, User currentUser) {
+        if (item.getType() == ServiceOrderItemType.PART && item.getProduct() != null) {
+            doStockMovement(order, item.getProduct(), item.getQuantity(), MovementType.IN, reason, currentUser);
+        }
+    }
+
+    private void doStockMovement(ServiceOrder order, Product product, int quantity, MovementType type, String reason,
+            User currentUser) {
         StockMovementRequest movementReq = new StockMovementRequest(type, quantity, reason);
-        productService.addStockMovement(product.getId(), movementReq, currentUser);
+        productService.addStockMovement(product.getId(), movementReq, currentUser, order);
     }
 
     private void recalculateTotals(ServiceOrder order) {
