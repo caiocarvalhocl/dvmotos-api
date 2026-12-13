@@ -21,6 +21,4 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u WHERE u.active = :active AND (LOWER(u.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<User> searchWithStatus(@Param("search") String search, @Param("active") Boolean active, Pageable pageable);
-
-    Page<User> findByActiveTrue(Pageable pageable);
 }
