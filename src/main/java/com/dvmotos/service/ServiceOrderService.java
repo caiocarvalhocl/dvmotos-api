@@ -116,7 +116,7 @@ public class ServiceOrderService {
 
     @Transactional
     public ServiceOrderResponse update(Long id, ServiceOrderRequest request) {
-        ServiceOrder order = getOrderOrThrow(id);
+        ServiceOrder order = getOrderForUpdate(id);
         assertEditable(order);
 
         Client client = clientRepository.findById(request.getClientId())
@@ -142,7 +142,7 @@ public class ServiceOrderService {
 
     @Transactional
     public ServiceOrderResponse addItem(Long osId, ServiceOrderItemRequest itemRequest, User currentUser) {
-        ServiceOrder order = getOrderOrThrow(osId);
+        ServiceOrder order = getOrderForUpdate(osId);
         assertEditable(order);
 
         addItemToOrder(order, itemRequest, currentUser);
@@ -153,7 +153,7 @@ public class ServiceOrderService {
 
     @Transactional
     public ServiceOrderResponse removeItem(Long osId, Long itemId, User currentUser) {
-        ServiceOrder order = getOrderOrThrow(osId);
+        ServiceOrder order = getOrderForUpdate(osId);
         assertEditable(order);
 
         ServiceOrderItem item = order.getItems().stream()
@@ -177,7 +177,7 @@ public class ServiceOrderService {
 
     @Transactional
     public ServiceOrderResponse changeStatus(Long id, ServiceOrderStatus newStatus, User currentUser) {
-        ServiceOrder order = getOrderOrThrow(id);
+        ServiceOrder order = getOrderForUpdate(id);
         validateStatusTransition(order.getStatus(), newStatus);
 
         // Ao completar
@@ -212,6 +212,11 @@ public class ServiceOrderService {
 
     private ServiceOrder getOrderOrThrow(Long id) {
         return serviceOrderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ServiceOrder", id));
+    }
+
+    private ServiceOrder getOrderForUpdate(Long id) {
+        return serviceOrderRepository.findByIdWithLock(id)
                 .orElseThrow(() -> new ResourceNotFoundException("ServiceOrder", id));
     }
 

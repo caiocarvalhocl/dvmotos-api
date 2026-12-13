@@ -3,14 +3,17 @@ package com.dvmotos.service;
 import com.dvmotos.dto.request.ServiceOrderItemRequest;
 import com.dvmotos.dto.request.ServiceOrderRequest;
 import com.dvmotos.dto.request.StockMovementRequest;
+import com.dvmotos.dto.response.ServiceOrderResponse;
 import com.dvmotos.entity.Client;
 import com.dvmotos.entity.MovementType;
 import com.dvmotos.entity.Product;
 import com.dvmotos.entity.Role;
 import com.dvmotos.entity.ServiceOrderItemType;
+import com.dvmotos.entity.ServiceOrderStatus;
 import com.dvmotos.entity.User;
 import com.dvmotos.entity.Vehicle;
 import com.dvmotos.exception.BusinessException;
+import com.dvmotos.exception.ResourceNotFoundException;
 import com.dvmotos.repository.ClientRepository;
 import com.dvmotos.repository.ProductRepository;
 import com.dvmotos.repository.ServiceOrderRepository;
@@ -33,6 +36,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -139,6 +143,70 @@ class StockConcurrencyTest {
         assertEquals(THREADS - 10, failures.size());
         assertEquals(0, currentStock(product));
         assertEquals(10, stockMovementRepository.count());
+    }
+
+    @Test
+    @DisplayName("apenas um cancelamento simultâneo de OS é permitido")
+    void concurrentCancellationsShouldRefundOnce() throws Exception {
+        Product product = createProduct(100);
+        Long orderId = serviceOrderService.create(orderWithOnePart(product.getId()), user).getId();
+
+        List<Throwable> failures = runConcurrently(6,
+                () -> serviceOrderService.changeStatus(orderId, ServiceOrderStatus.CANCELLED, user));
+
+        assertEquals(5, failures.size(), failures.toString());
+        failures.forEach(failure -> assertInstanceOf(BusinessException.class, failure));
+        assertEquals(100, currentStock(product));
+        assertEquals(2, stockMovementRepository.count());
+    }
+
+    @Test
+    @DisplayName("remoções simultâneas do mesmo item estornam uma única vez")
+    void concurrentRemovingItem() throws Exception {
+        Product product = createProduct(100);
+
+        ServiceOrderResponse orderResponse = serviceOrderService.create(orderWithOnePart(product.getId()), user);
+        Long orderId = orderResponse.getId();
+        Long itemId = orderResponse.getItems().get(0).getId();
+
+        List<Throwable> failures = runConcurrently(6,
+                () -> serviceOrderService.removeItem(orderId, itemId, user));
+
+        assertEquals(5, failures.size(), failures.toString());
+        failures.forEach(failure -> assertInstanceOf(ResourceNotFoundException.class, failure));
+        assertEquals(100, currentStock(product));
+        assertEquals(2, stockMovementRepository.count());
+    }
+
+    @Test
+    @DisplayName("Completar e cancelar a mesma ordem simultaneamente deve permitir que apenas uma operação seja bem-sucedida")
+    void concurrentCompleteAndCancel() throws Exception {
+        Product product = createProduct(100);
+
+        ServiceOrderResponse orderResponse = serviceOrderService.create(orderWithOnePart(product.getId()), user);
+        Long orderId = orderResponse.getId();
+
+        serviceOrderService.changeStatus(orderId, ServiceOrderStatus.IN_PROGRESS, user);
+
+        AtomicInteger calls = new AtomicInteger();
+
+        List<Throwable> failures = runConcurrently(6,
+                () -> {
+                    ServiceOrderStatus target = calls.getAndIncrement() % 2 == 0 ? ServiceOrderStatus.COMPLETED
+                            : ServiceOrderStatus.CANCELLED;
+                    serviceOrderService.changeStatus(orderId, target, user);
+                });
+
+        assertEquals(5, failures.size(), failures.toString());
+        failures.forEach(failure -> assertInstanceOf(BusinessException.class, failure));
+        if (currentStock(product) == 99) {
+            assertEquals(ServiceOrderStatus.COMPLETED, serviceOrderService.findById(orderId).getStatus());
+            assertEquals(1, stockMovementRepository.count());
+        } else {
+            assertEquals(100, currentStock(product));
+            assertEquals(ServiceOrderStatus.CANCELLED, serviceOrderService.findById(orderId).getStatus());
+            assertEquals(2, stockMovementRepository.count());
+        }
     }
 
     private List<Throwable> runConcurrently(int count, Runnable task) throws InterruptedException {
