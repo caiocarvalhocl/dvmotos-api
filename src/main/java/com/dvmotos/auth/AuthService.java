@@ -1,9 +1,11 @@
 package com.dvmotos.auth;
 
 import com.dvmotos.exception.BusinessException;
+import com.dvmotos.exception.InvalidTokenException;
 import com.dvmotos.user.User;
 import com.dvmotos.user.UserRepository;
 import com.dvmotos.user.UserResponse;
+import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -30,9 +32,14 @@ public class AuthService {
     }
 
     public AuthResponse refreshToken(String refreshToken) {
-        String email = jwtService.extractUsername(refreshToken);
+        String email;
+        try {
+            email = jwtService.extractUsername(refreshToken);
+        } catch (JwtException | IllegalArgumentException e) {
+            throw new InvalidTokenException("Refresh token inválido ou expirado");
+        }
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                .orElseThrow(() -> new InvalidTokenException("Refresh token inválido ou expirado"));
 
         if (!user.isEnabled()) {
             throw new BusinessException("Usuário inativo. Contate o administrador.");
