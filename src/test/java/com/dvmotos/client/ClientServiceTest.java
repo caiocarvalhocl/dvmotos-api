@@ -73,7 +73,7 @@ class ClientServiceTest {
         @DisplayName("deve retornar todos os clientes")
         void shouldReturnAllClients() {
             Page<Client> page = new PageImpl<>(List.of(client));
-            when(clientRepository.findAll(pageable)).thenReturn(page);
+            when(clientRepository.search("", null, pageable)).thenReturn(page);
 
             Page<ClientResponse> result = clientService.findAll(null, null, pageable);
 
@@ -85,24 +85,24 @@ class ClientServiceTest {
         @DisplayName("deve filtrar por status ativo")
         void shouldFilterByActiveStatus() {
             Page<Client> page = new PageImpl<>(List.of(client));
-            when(clientRepository.findByActive(true, pageable)).thenReturn(page);
+            when(clientRepository.search("", true, pageable)).thenReturn(page);
 
             Page<ClientResponse> result = clientService.findAll(null, true, pageable);
 
             assertThat(result.getContent()).hasSize(1);
-            verify(clientRepository).findByActive(true, pageable);
+            verify(clientRepository).search("", true, pageable);
         }
 
         @Test
         @DisplayName("deve buscar por termo")
         void shouldSearchByTerm() {
             Page<Client> page = new PageImpl<>(List.of(client));
-            when(clientRepository.searchAll("João", pageable)).thenReturn(page);
+            when(clientRepository.search("João", null, pageable)).thenReturn(page);
 
             Page<ClientResponse> result = clientService.findAll("João", null, pageable);
 
             assertThat(result.getContent()).hasSize(1);
-            verify(clientRepository).searchAll("João", pageable);
+            verify(clientRepository).search("João", null, pageable);
         }
     }
 

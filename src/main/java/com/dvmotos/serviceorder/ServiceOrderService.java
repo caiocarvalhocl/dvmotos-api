@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -38,19 +39,8 @@ public class ServiceOrderService {
 
     @Transactional(readOnly = true)
     public Page<ServiceOrderResponse> findAll(String search, ServiceOrderStatus status, Pageable pageable) {
-        Page<ServiceOrder> orders;
-        boolean hasSearch = search != null && !search.trim().isEmpty();
-
-        if (hasSearch && status != null) {
-            orders = serviceOrderRepository.searchWithStatus(search.trim(), search.trim().replace("-", ""), status,
-                    pageable);
-        } else if (hasSearch) {
-            orders = serviceOrderRepository.searchAll(search.trim(), search.trim().replace("-", ""), pageable);
-        } else if (status != null) {
-            orders = serviceOrderRepository.findByStatus(status, pageable);
-        } else {
-            orders = serviceOrderRepository.findAll(pageable);
-        }
+        String term = Objects.requireNonNullElse(search, "").trim();
+        Page<ServiceOrder> orders = serviceOrderRepository.search(term, term.replace("-", ""), status, pageable);
 
         return orders.map(ServiceOrderResponse::fromEntity);
     }
