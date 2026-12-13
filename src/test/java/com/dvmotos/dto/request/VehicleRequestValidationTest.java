@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Set;
@@ -75,5 +76,24 @@ class VehicleRequestValidationTest {
 
         assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("licensePlate")
                 && v.getMessage().equals("Invalid license plate format. Use ABC-1234 or ABC1D23"));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(ints = { 0, 15000 })
+    @DisplayName("should accept an empty, zero or positive mileage")
+    void shouldAcceptValidMileage(Integer mileage) {
+        VehicleRequest request = requestWithPlate("ABC1234").toBuilder().currentMileage(mileage).build();
+
+        assertThat(validator.validate(request)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should reject a negative mileage")
+    void shouldRejectNegativeMileage() {
+        VehicleRequest request = requestWithPlate("ABC1234").toBuilder().currentMileage(-1).build();
+
+        assertThat(validator.validate(request))
+                .anyMatch(v -> v.getPropertyPath().toString().equals("currentMileage"));
     }
 }
