@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -126,6 +128,22 @@ class ProductServiceTest {
       verify(categoryRepository, never()).findById(any());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "", "   " })
+    @DisplayName("deve gravar código de barras em branco como nulo")
+    void shouldSaveBlankBarcodeAsNull(String blank) {
+      productRequest.setBarcode(blank);
+      when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
+      when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
+
+      productService.create(productRequest);
+
+      ArgumentCaptor<Product> saved = ArgumentCaptor.forClass(Product.class);
+      verify(productRepository).save(saved.capture());
+      assertThat(saved.getValue().getBarcode()).isNull();
+      verify(productRepository, never()).existsByBarcode(any());
+    }
+
     @Test
     @DisplayName("deve lançar exceção quando código de barras duplicado")
     void shouldThrowExceptionWhenBarcodeDuplicated() {
@@ -146,6 +164,27 @@ class ProductServiceTest {
 
       assertThatThrownBy(() -> productService.create(productRequest))
           .isInstanceOf(ResourceNotFoundException.class);
+    }
+  }
+
+  @Nested
+  @DisplayName("update")
+  class Update {
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "   " })
+    @DisplayName("deve gravar código de barras em branco como nulo ao atualizar")
+    void shouldSaveBlankBarcodeAsNullOnUpdate(String blank) {
+      productRequest.setBarcode(blank);
+      when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+      when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
+      when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
+
+      productService.update(1L, productRequest);
+
+      ArgumentCaptor<Product> saved = ArgumentCaptor.forClass(Product.class);
+      verify(productRepository).save(saved.capture());
+      assertThat(saved.getValue().getBarcode()).isNull();
     }
   }
 

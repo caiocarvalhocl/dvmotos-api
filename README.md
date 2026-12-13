@@ -100,7 +100,7 @@ There are two roles. `ADMIN` manages users; `OPERADOR`, the default for new user
 
 Inactive users cannot log in or refresh a session.
 
-The first admin is created on startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, if that e-mail does not exist yet. Changing the variables later does not change an existing account. The users seeded by the `V1` migration are disabled by `V2` unless their password had already been changed.
+The first admin is created on startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, if that e-mail does not exist yet. Changing the variables later does not change an existing account. The users seeded by the `V1` migration are inserted already disabled and only exist as authors of the sample service orders.
 
 ## API
 
