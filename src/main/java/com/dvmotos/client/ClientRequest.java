@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
 
+import java.util.Locale;
+
 @Builder(toBuilder = true)
 public record ClientRequest(
         @NotBlank(message = "Name is required") @Size(max = 150, message = "Name must have at most 150 characters") String name,
@@ -18,6 +20,21 @@ public record ClientRequest(
         String notes) {
 
     public ClientRequest {
-        documentNumber = documentNumber == null || documentNumber.isBlank() ? null : documentNumber;
+        documentNumber = normalizeDocument(documentNumber);
+    }
+
+    private static String normalizeDocument(String document) {
+        if (document == null || document.isBlank()) {
+            return null;
+        }
+        String characters = document.replaceAll("[./ -]", "");
+        if (characters.matches("\\d{11}")) {
+            return characters.replaceFirst("(.{3})(.{3})(.{3})(.{2})", "$1.$2.$3-$4");
+        }
+        if (characters.matches("[A-Za-z0-9]{12}\\d{2}")) {
+            return characters.toUpperCase(Locale.ROOT)
+                    .replaceFirst("(.{2})(.{3})(.{3})(.{4})(.{2})", "$1.$2.$3/$4-$5");
+        }
+        return document;
     }
 }

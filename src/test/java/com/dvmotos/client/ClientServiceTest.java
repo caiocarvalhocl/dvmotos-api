@@ -159,6 +159,18 @@ class ClientServiceTest {
 
             verify(clientRepository, never()).save(any());
         }
+
+        @Test
+        @DisplayName("deve recusar documento duplicado digitado sem pontuação")
+        void shouldRejectDuplicatedDocumentWithoutPunctuation() {
+            clientRequest = clientRequest.toBuilder().documentNumber("12345678900").build();
+            when(clientRepository.existsByDocumentNumber("123.456.789-00")).thenReturn(true);
+
+            assertThatThrownBy(() -> clientService.create(clientRequest))
+                    .isInstanceOf(BusinessException.class);
+
+            verify(clientRepository, never()).save(any());
+        }
     }
 
     @Nested
@@ -178,6 +190,21 @@ class ClientServiceTest {
             ArgumentCaptor<Client> saved = ArgumentCaptor.forClass(Client.class);
             verify(clientRepository).save(saved.capture());
             assertThat(saved.getValue().getDocumentNumber()).isNull();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = { "123.456.789-00", "12345678900" })
+        @DisplayName("não deve acusar duplicidade ao manter o próprio documento")
+        void shouldNotReportDuplicateForOwnDocument(String document) {
+            client.setDocumentNumber("123.456.789-00");
+            clientRequest = clientRequest.toBuilder().documentNumber(document).build();
+            when(clientRepository.findById(1L)).thenReturn(Optional.of(client));
+            when(clientRepository.save(any(Client.class))).thenAnswer(i -> i.getArgument(0));
+
+            ClientResponse result = clientService.update(1L, clientRequest);
+
+            assertThat(result.documentNumber()).isEqualTo("123.456.789-00");
+            verify(clientRepository, never()).existsByDocumentNumber(any());
         }
 
         @Test

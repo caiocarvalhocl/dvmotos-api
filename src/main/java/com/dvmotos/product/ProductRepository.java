@@ -22,8 +22,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p WHERE p.id <> :id AND p.barcode = :barcode")
     List<Product> findByBarcodeAndIdNot(@Param("barcode") String barcode, @Param("id") Long id);
 
-    List<Product> findByCategoryIdAndActiveTrue(Long categoryId);
-
     Page<Product> findByActive(Boolean active, Pageable pageable);
 
     @Query("SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%')) OR p.barcode LIKE CONCAT('%', :search, '%')")

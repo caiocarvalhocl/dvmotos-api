@@ -52,7 +52,7 @@ Stock is set when the product is created. Updating the product does not change i
 | ------------ | ------------------------------------------------ |
 | `IN`         | adds the quantity                                |
 | `OUT`        | subtracts the quantity, never below zero         |
-| `ADJUSTMENT` | replaces the stock with the quantity (minimum 1) |
+| `ADJUSTMENT` | replaces the stock with the quantity (minimum 0) |
 
 Each movement keeps the previous and new quantities, the user and a reason. Movements created by a service order mention its number in the reason.
 
@@ -67,6 +67,8 @@ A product is listed as low stock when it is active and its stock is less than or
 | Product  | name, sale price, stock quantity              | barcode, when filled                       |
 | Category | name                                          | name, ignoring case                        |
 | User     | name, e-mail, password (6 characters or more) | e-mail                                     |
+
+CPF and CNPJ are stored as `000.000.000-00` and `00.000.000/0000-00`, whatever punctuation was typed. A value that is neither 11 digits nor a 14-character CNPJ is kept as typed, and check digits are not validated.
 
 License plates must be in the old format (`ABC-1234`, hyphen optional) or Mercosul (`ABC1D23`) and are stored in upper case.
 
