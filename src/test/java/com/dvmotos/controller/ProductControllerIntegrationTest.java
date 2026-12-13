@@ -165,13 +165,14 @@ class ProductControllerIntegrationTest {
     @Order(6)
     @DisplayName("POST /products - deve criar produto")
     void shouldCreateProduct() throws Exception {
-        ProductRequest request = new ProductRequest();
-        request.setName("Filtro de Óleo");
-        request.setBarcode("7891234567891");
-        request.setCategoryId(category.getId());
-        request.setSalePrice(new BigDecimal("35.00"));
-        request.setStockQuantity(30);
-        request.setMinimumStock(5);
+        ProductRequest request = ProductRequest.builder()
+                .name("Filtro de Óleo")
+                .barcode("7891234567891")
+                .categoryId(category.getId())
+                .salePrice(new BigDecimal("35.00"))
+                .stockQuantity(30)
+                .minimumStock(5)
+                .build();
 
         mockMvc.perform(post("/products")
                 .header("Authorization", "Bearer " + token)
@@ -186,11 +187,12 @@ class ProductControllerIntegrationTest {
     @Order(7)
     @DisplayName("POST /products - deve retornar erro quando código de barras duplicado")
     void shouldReturnErrorWhenBarcodeDuplicated() throws Exception {
-        ProductRequest request = new ProductRequest();
-        request.setName("Outro Produto");
-        request.setBarcode("7891234567890"); // Duplicado
-        request.setSalePrice(new BigDecimal("10.00"));
-        request.setStockQuantity(10);
+        ProductRequest request = ProductRequest.builder()
+                .name("Outro Produto")
+                .barcode("7891234567890") // Duplicado
+                .salePrice(new BigDecimal("10.00"))
+                .stockQuantity(10)
+                .build();
 
         mockMvc.perform(post("/products")
                 .header("Authorization", "Bearer " + token)
@@ -203,10 +205,11 @@ class ProductControllerIntegrationTest {
     @Order(8)
     @DisplayName("POST /products/{id}/stock - deve registrar entrada de estoque")
     void shouldAddStockIn() throws Exception {
-        StockMovementRequest request = new StockMovementRequest();
-        request.setType(MovementType.IN);
-        request.setQuantity(20);
-        request.setReason("Compra fornecedor");
+        StockMovementRequest request = StockMovementRequest.builder()
+                .type(MovementType.IN)
+                .quantity(20)
+                .reason("Compra fornecedor")
+                .build();
 
         mockMvc.perform(post("/products/" + product.getId() + "/stock")
                 .header("Authorization", "Bearer " + token)
@@ -222,10 +225,11 @@ class ProductControllerIntegrationTest {
     @Order(9)
     @DisplayName("POST /products/{id}/stock - deve registrar saída de estoque")
     void shouldAddStockOut() throws Exception {
-        StockMovementRequest request = new StockMovementRequest();
-        request.setType(MovementType.OUT);
-        request.setQuantity(10);
-        request.setReason("Venda");
+        StockMovementRequest request = StockMovementRequest.builder()
+                .type(MovementType.OUT)
+                .quantity(10)
+                .reason("Venda")
+                .build();
 
         mockMvc.perform(post("/products/" + product.getId() + "/stock")
                 .header("Authorization", "Bearer " + token)
@@ -240,9 +244,10 @@ class ProductControllerIntegrationTest {
     @Order(10)
     @DisplayName("POST /products/{id}/stock - deve retornar erro quando saída maior que estoque")
     void shouldReturnErrorWhenOutExceedsStock() throws Exception {
-        StockMovementRequest request = new StockMovementRequest();
-        request.setType(MovementType.OUT);
-        request.setQuantity(100);
+        StockMovementRequest request = StockMovementRequest.builder()
+                .type(MovementType.OUT)
+                .quantity(100)
+                .build();
 
         mockMvc.perform(post("/products/" + product.getId() + "/stock")
                 .header("Authorization", "Bearer " + token)

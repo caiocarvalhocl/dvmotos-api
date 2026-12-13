@@ -1,28 +1,26 @@
 package com.dvmotos.dto.response;
 
 import com.dvmotos.entity.Product;
-import lombok.Builder;
-import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import lombok.Builder;
 
-@Data
 @Builder
-public class ProductResponse {
-    private Long id;
-    private String name;
-    private String description;
-    private String barcode;
-    private Long categoryId;
-    private String categoryName;
-    private BigDecimal costPrice;
-    private BigDecimal salePrice;
-    private Integer stockQuantity;
-    private Integer minimumStock;
-    private String unit;
-    private Boolean active;
-    private Boolean lowStock;
-    private LocalDateTime createdAt;
+public record ProductResponse(
+        Long id,
+        String name,
+        String description,
+        String barcode,
+        Long categoryId,
+        String categoryName,
+        BigDecimal costPrice,
+        BigDecimal salePrice,
+        Integer stockQuantity,
+        Integer minimumStock,
+        String unit,
+        Boolean active,
+        Boolean lowStock,
+        LocalDateTime createdAt) {
 
     public static ProductResponse fromEntity(Product product) {
         return ProductResponse.builder()

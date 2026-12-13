@@ -1,27 +1,24 @@
 package com.dvmotos.dto.response;
 
 import com.dvmotos.entity.Vehicle;
-import lombok.*;
 import java.time.LocalDateTime;
+import lombok.Builder;
 
-@Data
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class VehicleResponse {
-    private Long id;
-    private Long clientId;
-    private String clientName;
-    private String licensePlate;
-    private String brand;
-    private String model;
-    private String year;
-    private String color;
-    private String chassisNumber;
-    private Integer currentMileage;
-    private String notes;
-    private Boolean active;
-    private LocalDateTime createdAt;
+public record VehicleResponse(
+        Long id,
+        Long clientId,
+        String clientName,
+        String licensePlate,
+        String brand,
+        String model,
+        String year,
+        String color,
+        String chassisNumber,
+        Integer currentMileage,
+        String notes,
+        Boolean active,
+        LocalDateTime createdAt) {
 
     public static VehicleResponse fromEntity(Vehicle vehicle) {
         return VehicleResponse.builder()

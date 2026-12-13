@@ -109,6 +109,32 @@ class AuthTokenIntegrationTest {
     }
 
     @Test
+    @DisplayName("Deve permitir login com credenciais em maiúsculo")
+    void shouldLoginWithUpperCaseCredentials() throws Exception {
+        mockMvc.perform(post("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email": "AUTH-OPERATOR@TEST.COM", "password": "secret123"}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.email").value("auth-operator@test.com"));
+    }
+
+    @Test
+    @DisplayName("Deve recusar criar usuario ja existente com credenciais em maiúsculo")
+    void shouldReturnBadRequestForExistUserCreateWithUpperCaseCredentials() throws Exception {
+        mockMvc.perform(post("/users")
+                .header("Authorization", "Bearer " + jwtService.generateToken(admin))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                        """
+                                {"name": "auth", "email": "AUTH-OPERATOR@TEST.COM", "password": "Secret123.", "role": "OPERADOR"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("E-mail já cadastrado"));
+    }
+
+    @Test
     @DisplayName("deve responder acesso negado quando o perfil não permite a ação")
     void shouldReturnForbiddenForActionNotAllowedByRole() throws Exception {
         mockMvc.perform(get("/users").header("Authorization", "Bearer " + jwtService.generateToken(operator)))

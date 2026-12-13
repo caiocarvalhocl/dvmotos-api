@@ -2,23 +2,21 @@ package com.dvmotos.dto.response;
 
 import com.dvmotos.entity.MovementType;
 import com.dvmotos.entity.StockMovement;
-import lombok.Builder;
-import lombok.Data;
 import java.time.LocalDateTime;
+import lombok.Builder;
 
-@Data
 @Builder
-public class StockMovementResponse {
-    private Long id;
-    private Long productId;
-    private String productName;
-    private MovementType type;
-    private Integer quantity;
-    private Integer previousQuantity;
-    private Integer newQuantity;
-    private String reason;
-    private String userName;
-    private LocalDateTime createdAt;
+public record StockMovementResponse(
+        Long id,
+        Long productId,
+        String productName,
+        MovementType type,
+        Integer quantity,
+        Integer previousQuantity,
+        Integer newQuantity,
+        String reason,
+        String userName,
+        LocalDateTime createdAt) {
 
     public static StockMovementResponse fromEntity(StockMovement movement) {
         return StockMovementResponse.builder()

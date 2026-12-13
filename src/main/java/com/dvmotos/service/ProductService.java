@@ -69,27 +69,27 @@ public class ProductService {
 
     @Transactional
     public ProductResponse create(ProductRequest request) {
-        if (request.getBarcode() != null && !request.getBarcode().isBlank()
-                && productRepository.existsByBarcode(request.getBarcode())) {
+        if (request.barcode() != null && !request.barcode().isBlank()
+                && productRepository.existsByBarcode(request.barcode())) {
             throw new BusinessException("Já existe um produto com este código de barras");
         }
 
         Category category = null;
-        if (request.getCategoryId() != null) {
-            category = categoryRepository.findById(request.getCategoryId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Category", request.getCategoryId()));
+        if (request.categoryId() != null) {
+            category = categoryRepository.findById(request.categoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category", request.categoryId()));
         }
 
         Product product = Product.builder()
-                .name(request.getName())
-                .description(request.getDescription())
-                .barcode(request.getBarcode())
+                .name(request.name())
+                .description(request.description())
+                .barcode(request.barcode())
                 .category(category)
-                .costPrice(request.getCostPrice())
-                .salePrice(request.getSalePrice())
-                .stockQuantity(request.getStockQuantity())
-                .minimumStock(request.getMinimumStock() != null ? request.getMinimumStock() : 0)
-                .unit(request.getUnit() != null ? request.getUnit() : "UN")
+                .costPrice(request.costPrice())
+                .salePrice(request.salePrice())
+                .stockQuantity(request.stockQuantity())
+                .minimumStock(request.minimumStock() != null ? request.minimumStock() : 0)
+                .unit(request.unit() != null ? request.unit() : "UN")
                 .build();
 
         return ProductResponse.fromEntity(productRepository.save(product));
@@ -100,25 +100,25 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
 
-        if (request.getBarcode() != null && !request.getBarcode().isBlank()
-                && !productRepository.findByBarcodeAndIdNot(request.getBarcode(), id).isEmpty()) {
+        if (request.barcode() != null && !request.barcode().isBlank()
+                && !productRepository.findByBarcodeAndIdNot(request.barcode(), id).isEmpty()) {
             throw new BusinessException("Já existe um produto com este código de barras");
         }
 
         Category category = null;
-        if (request.getCategoryId() != null) {
-            category = categoryRepository.findById(request.getCategoryId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Category", request.getCategoryId()));
+        if (request.categoryId() != null) {
+            category = categoryRepository.findById(request.categoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category", request.categoryId()));
         }
 
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setBarcode(request.getBarcode());
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setBarcode(request.barcode());
         product.setCategory(category);
-        product.setCostPrice(request.getCostPrice());
-        product.setSalePrice(request.getSalePrice());
-        product.setMinimumStock(request.getMinimumStock() != null ? request.getMinimumStock() : 0);
-        product.setUnit(request.getUnit() != null ? request.getUnit() : "UN");
+        product.setCostPrice(request.costPrice());
+        product.setSalePrice(request.salePrice());
+        product.setMinimumStock(request.minimumStock() != null ? request.minimumStock() : 0);
+        product.setUnit(request.unit() != null ? request.unit() : "UN");
         // Nota: stockQuantity não é atualizado diretamente, use movimentações
 
         return ProductResponse.fromEntity(productRepository.save(product));
@@ -144,7 +144,7 @@ public class ProductService {
 
     @Transactional
     public StockMovementResponse addStockMovement(Long productId, StockMovementRequest request, User currentUser) {
-        if (request.getType() != MovementType.ADJUSTMENT && request.getQuantity() == 0) {
+        if (request.type() != MovementType.ADJUSTMENT && request.quantity() == 0) {
             throw new BusinessException("Quantidade deve ser maior que zero");
         }
 
@@ -154,18 +154,18 @@ public class ProductService {
         int previousQty = product.getStockQuantity();
         int newQty;
 
-        switch (request.getType()) {
+        switch (request.type()) {
             case IN:
-                newQty = previousQty + request.getQuantity();
+                newQty = previousQty + request.quantity();
                 break;
             case OUT:
-                if (previousQty < request.getQuantity()) {
+                if (previousQty < request.quantity()) {
                     throw new BusinessException("Estoque insuficiente. Disponível: " + previousQty);
                 }
-                newQty = previousQty - request.getQuantity();
+                newQty = previousQty - request.quantity();
                 break;
             case ADJUSTMENT:
-                newQty = request.getQuantity(); // Ajuste direto para o valor informado
+                newQty = request.quantity(); // Ajuste direto para o valor informado
                 break;
             default:
                 throw new BusinessException("Tipo de movimentação inválido");
@@ -173,11 +173,11 @@ public class ProductService {
 
         StockMovement movement = StockMovement.builder()
                 .product(product)
-                .type(request.getType())
-                .quantity(request.getQuantity())
+                .type(request.type())
+                .quantity(request.quantity())
                 .previousQuantity(previousQty)
                 .newQuantity(newQty)
-                .reason(request.getReason())
+                .reason(request.reason())
                 .user(currentUser)
                 .build();
 

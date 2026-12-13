@@ -52,11 +52,12 @@ class VehicleServiceTest {
                 .build();
         vehicle.setId(1L);
 
-        vehicleRequest = new VehicleRequest();
-        vehicleRequest.setClientId(1L);
-        vehicleRequest.setLicensePlate("ABC1D23");
-        vehicleRequest.setBrand("Honda");
-        vehicleRequest.setModel("CG 160");
+        vehicleRequest = VehicleRequest.builder()
+                .clientId(1L)
+                .licensePlate("ABC1D23")
+                .brand("Honda")
+                .model("CG 160")
+                .build();
     }
 
     @Nested
@@ -67,7 +68,7 @@ class VehicleServiceTest {
         @ValueSource(strings = { "", "   " })
         @DisplayName("deve gravar chassi em branco como nulo")
         void shouldSaveBlankChassisAsNull(String blank) {
-            vehicleRequest.setChassisNumber(blank);
+            vehicleRequest = vehicleRequest.toBuilder().chassisNumber(blank).build();
             when(clientRepository.findById(1L)).thenReturn(Optional.of(client));
             when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -88,7 +89,7 @@ class VehicleServiceTest {
         @ValueSource(strings = { "", "   " })
         @DisplayName("deve gravar chassi em branco como nulo ao atualizar")
         void shouldSaveBlankChassisAsNullOnUpdate(String blank) {
-            vehicleRequest.setChassisNumber(blank);
+            vehicleRequest = vehicleRequest.toBuilder().chassisNumber(blank).build();
             when(vehicleRepository.findById(1L)).thenReturn(Optional.of(vehicle));
             when(clientRepository.findById(1L)).thenReturn(Optional.of(client));
             when(vehicleRepository.save(any(Vehicle.class))).thenAnswer(i -> i.getArgument(0));

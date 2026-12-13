@@ -134,9 +134,10 @@ class CategoryControllerIntegrationTest {
         @Order(5)
         @DisplayName("POST /categories - deve criar categoria")
         void shouldCreateCategory() throws Exception {
-                CategoryRequest request = new CategoryRequest();
-                request.setName("Filtros");
-                request.setDescription("Filtros diversos");
+                CategoryRequest request = CategoryRequest.builder()
+                        .name("Filtros")
+                        .description("Filtros diversos")
+                        .build();
 
                 mockMvc.perform(post("/categories")
                                 .header("Authorization", "Bearer " + token)
@@ -151,8 +152,9 @@ class CategoryControllerIntegrationTest {
         @Order(6)
         @DisplayName("POST /categories - deve retornar erro quando nome duplicado")
         void shouldReturnErrorWhenNameDuplicated() throws Exception {
-                CategoryRequest request = new CategoryRequest();
-                request.setName("Óleo e Lubrificantes");
+                CategoryRequest request = CategoryRequest.builder()
+                        .name("Óleo e Lubrificantes")
+                        .build();
 
                 mockMvc.perform(post("/categories")
                                 .header("Authorization", "Bearer " + token)
@@ -165,9 +167,10 @@ class CategoryControllerIntegrationTest {
         @Order(7)
         @DisplayName("PUT /categories/{id} - deve atualizar categoria")
         void shouldUpdateCategory() throws Exception {
-                CategoryRequest request = new CategoryRequest();
-                request.setName("Óleo Atualizado");
-                request.setDescription("Descrição atualizada");
+                CategoryRequest request = CategoryRequest.builder()
+                        .name("Óleo Atualizado")
+                        .description("Descrição atualizada")
+                        .build();
 
                 mockMvc.perform(put("/categories/" + category.getId())
                                 .header("Authorization", "Bearer " + token)

@@ -1,24 +1,24 @@
 package com.dvmotos.dto.response;
 
 import com.dvmotos.entity.Client;
-import lombok.*;
 import java.time.LocalDateTime;
+import lombok.Builder;
 
-@Data @Builder @NoArgsConstructor @AllArgsConstructor
-public class ClientResponse {
-    private Long id;
-    private String name;
-    private String documentNumber;
-    private String phone;
-    private String email;
-    private String address;
-    private String city;
-    private String state;
-    private String zipCode;
-    private String notes;
-    private Boolean active;
-    private LocalDateTime createdAt;
-    private Integer totalVehicles;
+@Builder
+public record ClientResponse(
+        Long id,
+        String name,
+        String documentNumber,
+        String phone,
+        String email,
+        String address,
+        String city,
+        String state,
+        String zipCode,
+        String notes,
+        Boolean active,
+        LocalDateTime createdAt,
+        Integer totalVehicles) {
 
     public static ClientResponse fromEntity(Client client) {
         return ClientResponse.builder()

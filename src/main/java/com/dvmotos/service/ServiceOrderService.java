@@ -72,15 +72,15 @@ public class ServiceOrderService {
 
     @Transactional
     public ServiceOrderResponse create(ServiceOrderRequest request, User authenticatedUser) {
-        Client client = clientRepository.findById(request.getClientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.getClientId()));
+        Client client = clientRepository.findById(request.clientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
 
         if (!client.getActive()) {
             throw new BusinessException("Não é possível abrir uma OS para um cliente inativo");
         }
 
-        Vehicle vehicle = vehicleRepository.findById(request.getVehicleId())
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", request.getVehicleId()));
+        Vehicle vehicle = vehicleRepository.findById(request.vehicleId())
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", request.vehicleId()));
 
         if (!vehicle.getActive()) {
             throw new BusinessException("Não é possível abrir uma OS para um veículo inativo");
@@ -95,16 +95,16 @@ public class ServiceOrderService {
                 .vehicle(vehicle)
                 .user(authenticatedUser)
                 .status(ServiceOrderStatus.OPEN)
-                .entryMileage(request.getEntryMileage())
-                .discountAmount(request.getDiscountAmount() != null ? request.getDiscountAmount() : BigDecimal.ZERO)
-                .notes(request.getNotes())
+                .entryMileage(request.entryMileage())
+                .discountAmount(request.discountAmount() != null ? request.discountAmount() : BigDecimal.ZERO)
+                .notes(request.notes())
                 .build();
 
         order = serviceOrderRepository.save(order);
 
         // Adiciona itens se vieram na criação
-        if (request.getItems() != null && !request.getItems().isEmpty()) {
-            for (ServiceOrderItemRequest itemReq : request.getItems()) {
+        if (request.items() != null && !request.items().isEmpty()) {
+            for (ServiceOrderItemRequest itemReq : request.items()) {
                 addItemToOrder(order, itemReq, authenticatedUser);
             }
             recalculateTotals(order);
@@ -119,11 +119,11 @@ public class ServiceOrderService {
         ServiceOrder order = getOrderForUpdate(id);
         assertEditable(order);
 
-        Client client = clientRepository.findById(request.getClientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.getClientId()));
+        Client client = clientRepository.findById(request.clientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
 
-        Vehicle vehicle = vehicleRepository.findById(request.getVehicleId())
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", request.getVehicleId()));
+        Vehicle vehicle = vehicleRepository.findById(request.vehicleId())
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", request.vehicleId()));
 
         if (!vehicle.getClient().getId().equals(client.getId())) {
             throw new BusinessException("O veículo não pertence ao cliente selecionado");
@@ -131,9 +131,9 @@ public class ServiceOrderService {
 
         order.setClient(client);
         order.setVehicle(vehicle);
-        order.setEntryMileage(request.getEntryMileage());
-        order.setNotes(request.getNotes());
-        order.setDiscountAmount(request.getDiscountAmount() != null ? request.getDiscountAmount() : BigDecimal.ZERO);
+        order.setEntryMileage(request.entryMileage());
+        order.setNotes(request.notes());
+        order.setDiscountAmount(request.discountAmount() != null ? request.discountAmount() : BigDecimal.ZERO);
 
         recalculateTotals(order);
 
@@ -229,20 +229,20 @@ public class ServiceOrderService {
     private void addItemToOrder(ServiceOrder order, ServiceOrderItemRequest req, User currentUser) {
         ServiceOrderItem item = ServiceOrderItem.builder()
                 .serviceOrder(order)
-                .type(req.getType())
-                .description(req.getDescription())
-                .quantity(req.getQuantity())
-                .unitPrice(req.getUnitPrice())
-                .totalPrice(req.getUnitPrice().multiply(BigDecimal.valueOf(req.getQuantity())))
+                .type(req.type())
+                .description(req.description())
+                .quantity(req.quantity())
+                .unitPrice(req.unitPrice())
+                .totalPrice(req.unitPrice().multiply(BigDecimal.valueOf(req.quantity())))
                 .build();
 
         // Se for peça, vincula produto e baixa estoque
-        if (req.getType() == ServiceOrderItemType.PART && req.getProductId() != null) {
-            Product product = productRepository.findByIdWithLock(req.getProductId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Product", req.getProductId()));
+        if (req.type() == ServiceOrderItemType.PART && req.productId() != null) {
+            Product product = productRepository.findByIdWithLock(req.productId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Product", req.productId()));
             item.setProduct(product);
 
-            doStockMovement(product, req.getQuantity(), MovementType.OUT,
+            doStockMovement(product, req.quantity(), MovementType.OUT,
                     "Saída automática - OS #" + order.getId(), currentUser);
         }
 
@@ -250,10 +250,7 @@ public class ServiceOrderService {
     }
 
     private void doStockMovement(Product product, int quantity, MovementType type, String reason, User currentUser) {
-        StockMovementRequest movementReq = new StockMovementRequest();
-        movementReq.setType(type);
-        movementReq.setQuantity(quantity);
-        movementReq.setReason(reason);
+        StockMovementRequest movementReq = new StockMovementRequest(type, quantity, reason);
         productService.addStockMovement(product.getId(), movementReq, currentUser);
     }
 
