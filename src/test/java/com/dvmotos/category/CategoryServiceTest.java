@@ -62,49 +62,49 @@ class CategoryServiceTest {
         @DisplayName("deve retornar todas as categorias")
         void shouldReturnAllCategories() {
             Page<Category> page = new PageImpl<>(List.of(category));
-            when(categoryRepository.findAll(pageable)).thenReturn(page);
+            when(categoryRepository.search("", null, pageable)).thenReturn(page);
 
             Page<CategoryResponse> result = categoryService.findAll(null, null, pageable);
 
             assertThat(result.getContent()).hasSize(1);
             assertThat(result.getContent().get(0).name()).isEqualTo("Óleo e Lubrificantes");
-            verify(categoryRepository).findAll(pageable);
+            verify(categoryRepository).search("", null, pageable);
         }
 
         @Test
         @DisplayName("deve filtrar por status ativo")
         void shouldFilterByActiveStatus() {
             Page<Category> page = new PageImpl<>(List.of(category));
-            when(categoryRepository.findByActive(true, pageable)).thenReturn(page);
+            when(categoryRepository.search("", true, pageable)).thenReturn(page);
 
             Page<CategoryResponse> result = categoryService.findAll(null, true, pageable);
 
             assertThat(result.getContent()).hasSize(1);
-            verify(categoryRepository).findByActive(true, pageable);
+            verify(categoryRepository).search("", true, pageable);
         }
 
         @Test
         @DisplayName("deve buscar por termo")
         void shouldSearchByTerm() {
             Page<Category> page = new PageImpl<>(List.of(category));
-            when(categoryRepository.searchAll("óleo", pageable)).thenReturn(page);
+            when(categoryRepository.search("óleo", null, pageable)).thenReturn(page);
 
             Page<CategoryResponse> result = categoryService.findAll("óleo", null, pageable);
 
             assertThat(result.getContent()).hasSize(1);
-            verify(categoryRepository).searchAll("óleo", pageable);
+            verify(categoryRepository).search("óleo", null, pageable);
         }
 
         @Test
         @DisplayName("deve buscar por termo e status")
         void shouldSearchByTermAndStatus() {
             Page<Category> page = new PageImpl<>(List.of(category));
-            when(categoryRepository.searchWithStatus("óleo", true, pageable)).thenReturn(page);
+            when(categoryRepository.search("óleo", true, pageable)).thenReturn(page);
 
             Page<CategoryResponse> result = categoryService.findAll("óleo", true, pageable);
 
             assertThat(result.getContent()).hasSize(1);
-            verify(categoryRepository).searchWithStatus("óleo", true, pageable);
+            verify(categoryRepository).search("óleo", true, pageable);
         }
     }
 

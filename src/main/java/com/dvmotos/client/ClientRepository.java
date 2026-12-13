@@ -11,13 +11,8 @@ import org.springframework.stereotype.Repository;
 public interface ClientRepository extends JpaRepository<Client, Long> {
     boolean existsByDocumentNumber(String documentNumber);
 
-    Page<Client> findByActive(Boolean active, Pageable pageable);
-
-    @Query("SELECT c FROM Client c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')) OR c.documentNumber LIKE CONCAT('%', :search, '%') OR c.phone LIKE CONCAT('%', :search, '%')")
-    Page<Client> searchAll(@Param("search") String search, Pageable pageable);
-
-    @Query("SELECT c FROM Client c WHERE c.active = :active AND (LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')) OR c.documentNumber LIKE CONCAT('%', :search, '%') OR c.phone LIKE CONCAT('%', :search, '%'))")
-    Page<Client> searchWithStatus(@Param("search") String search, @Param("active") Boolean active, Pageable pageable);
+    @Query("SELECT c FROM Client c WHERE (:active IS NULL OR c.active = :active) AND (LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')) OR c.documentNumber LIKE CONCAT('%', :search, '%') OR c.phone LIKE CONCAT('%', :search, '%'))")
+    Page<Client> search(@Param("search") String search, @Param("active") Boolean active, Pageable pageable);
 
     @Query("SELECT COUNT(1) FROM Client c WHERE c.active = true")
     Long countActiveClients();

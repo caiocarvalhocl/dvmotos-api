@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,20 +21,8 @@ public class VehicleService {
 
     @Transactional(readOnly = true)
     public Page<VehicleResponse> findAll(String search, Boolean active, Pageable pageable) {
-        Page<Vehicle> vehicles;
-
-        boolean hasSearch = search != null && !search.trim().isEmpty();
-
-        if (hasSearch && active != null) {
-            vehicles = vehicleRepository.searchWithStatus(search.trim(), search.trim().replace("-", ""), active,
-                    pageable);
-        } else if (hasSearch) {
-            vehicles = vehicleRepository.searchAll(search.trim(), search.trim().replace("-", ""), pageable);
-        } else if (active != null) {
-            vehicles = vehicleRepository.findByActive(active, pageable);
-        } else {
-            vehicles = vehicleRepository.findAll(pageable);
-        }
+        String term = Objects.requireNonNullElse(search, "").trim();
+        Page<Vehicle> vehicles = vehicleRepository.search(term, term.replace("-", ""), active, pageable);
 
         return vehicles.map(VehicleResponse::fromEntity);
     }

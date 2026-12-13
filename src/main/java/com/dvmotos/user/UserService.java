@@ -53,19 +53,8 @@ public class UserService {
     // ============ ADMIN METHODS ============
 
     public Page<UserResponse> findAll(Pageable pageable, String search, Boolean active) {
-        Page<User> users;
-
-        boolean hasSearch = search != null && !search.isBlank();
-
-        if (hasSearch && active != null) {
-            users = userRepository.searchWithStatus(search, active, pageable);
-        } else if (hasSearch) {
-            users = userRepository.search(search, pageable);
-        } else if (active != null) {
-            users = userRepository.findByActive(active, pageable);
-        } else {
-            users = userRepository.findAll(pageable);
-        }
+        String term = search == null || search.isBlank() ? "" : search;
+        Page<User> users = userRepository.search(term, active, pageable);
 
         return users.map(UserResponse::fromEntity);
     }

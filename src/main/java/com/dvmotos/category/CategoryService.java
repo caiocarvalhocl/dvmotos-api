@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -17,18 +18,8 @@ public class CategoryService {
 
     @Transactional(readOnly = true)
     public Page<CategoryResponse> findAll(String search, Boolean active, Pageable pageable) {
-        Page<Category> categories;
-        boolean hasSearch = search != null && !search.trim().isEmpty();
-
-        if (hasSearch && active != null) {
-            categories = categoryRepository.searchWithStatus(search.trim(), active, pageable);
-        } else if (hasSearch) {
-            categories = categoryRepository.searchAll(search.trim(), pageable);
-        } else if (active != null) {
-            categories = categoryRepository.findByActive(active, pageable);
-        } else {
-            categories = categoryRepository.findAll(pageable);
-        }
+        String term = Objects.requireNonNullElse(search, "").trim();
+        Page<Category> categories = categoryRepository.search(term, active, pageable);
 
         return categories.map(CategoryResponse::fromEntity);
     }

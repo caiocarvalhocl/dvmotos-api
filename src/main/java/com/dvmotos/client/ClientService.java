@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -15,19 +16,8 @@ public class ClientService {
 
     @Transactional(readOnly = true)
     public Page<ClientResponse> findAll(String search, Boolean active, Pageable pageable) {
-        Page<Client> clients;
-
-        boolean hasSearch = search != null && !search.trim().isEmpty();
-
-        if (hasSearch && active != null) {
-            clients = clientRepository.searchWithStatus(search.trim(), active, pageable);
-        } else if (hasSearch) {
-            clients = clientRepository.searchAll(search.trim(), pageable);
-        } else if (active != null) {
-            clients = clientRepository.findByActive(active, pageable);
-        } else {
-            clients = clientRepository.findAll(pageable);
-        }
+        String term = Objects.requireNonNullElse(search, "").trim();
+        Page<Client> clients = clientRepository.search(term, active, pageable);
 
         return clients.map(ClientResponse::fromEntity);
     }

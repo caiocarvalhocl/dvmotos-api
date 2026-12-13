@@ -17,11 +17,6 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     List<Category> findByActiveTrueOrderByNameAsc();
 
-    Page<Category> findByActive(Boolean active, Pageable pageable);
-
-    @Query("SELECT c FROM Category c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%'))")
-    Page<Category> searchAll(@Param("search") String search, Pageable pageable);
-
-    @Query("SELECT c FROM Category c WHERE c.active = :active AND LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%'))")
-    Page<Category> searchWithStatus(@Param("search") String search, @Param("active") Boolean active, Pageable pageable);
+    @Query("SELECT c FROM Category c WHERE (:active IS NULL OR c.active = :active) AND LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%'))")
+    Page<Category> search(@Param("search") String search, @Param("active") Boolean active, Pageable pageable);
 }
