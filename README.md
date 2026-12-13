@@ -40,13 +40,13 @@ stateDiagram-v2
     CANCELLED --> [*]
 ```
 
-| Status | Can be edited | Meaning |
-|--------|---------------|---------|
-| `OPEN` | yes | registered, work not started |
-| `IN_PROGRESS` | yes | being worked on |
-| `WAITING_PARTS` | no | paused; go back to `IN_PROGRESS` to change it |
-| `COMPLETED` | no | finished, status is final |
-| `CANCELLED` | no | abandoned, status is final |
+| Status          | Can be edited | Meaning                                       |
+| --------------- | ------------- | --------------------------------------------- |
+| `OPEN`          | yes           | registered, work not started                  |
+| `IN_PROGRESS`   | yes           | being worked on                               |
+| `WAITING_PARTS` | no            | paused; go back to `IN_PROGRESS` to change it |
+| `COMPLETED`     | no            | finished, status is final                     |
+| `CANCELLED`     | no            | abandoned, status is final                    |
 
 "Edited" covers the order data and its items.
 
@@ -70,10 +70,10 @@ The discount cannot be negative. Updating an order, or adding or removing an ite
 
 Stock is set when the product is created. Updating the product does not change it; after creation it only changes through service orders or a manual movement:
 
-| Movement | Effect |
-|----------|--------|
-| `IN` | adds the quantity |
-| `OUT` | subtracts the quantity, never below zero |
+| Movement     | Effect                                           |
+| ------------ | ------------------------------------------------ |
+| `IN`         | adds the quantity                                |
+| `OUT`        | subtracts the quantity, never below zero         |
 | `ADJUSTMENT` | replaces the stock with the quantity (minimum 1) |
 
 Each movement keeps the previous and new quantities, the user and a reason. Movements created by a service order mention its number in the reason.
@@ -82,13 +82,13 @@ A product is listed as low stock when it is active and its stock is less than or
 
 ### Registration
 
-| Record | Required | Unique |
-|--------|----------|--------|
-| Client | name | CPF/CNPJ, when filled |
-| Vehicle | client, license plate, brand, model | license plate; chassis number, when filled |
-| Product | name, sale price, stock quantity | barcode, when filled |
-| Category | name | name, ignoring case |
-| User | name, e-mail, password (6 characters or more) | e-mail |
+| Record   | Required                                      | Unique                                     |
+| -------- | --------------------------------------------- | ------------------------------------------ |
+| Client   | name                                          | CPF/CNPJ, when filled                      |
+| Vehicle  | client, license plate, brand, model           | license plate; chassis number, when filled |
+| Product  | name, sale price, stock quantity              | barcode, when filled                       |
+| Category | name                                          | name, ignoring case                        |
+| User     | name, e-mail, password (6 characters or more) | e-mail                                     |
 
 License plates must be in the old format (`ABC-1234`, hyphen optional) or Mercosul (`ABC1D23`) and are stored in upper case.
 
@@ -106,15 +106,15 @@ The first admin is created on startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, i
 
 The base path is `/api`. The full reference is in Swagger UI, at `http://localhost:8080/api/swagger-ui.html`.
 
-| Path | Content |
-|------|---------|
-| `/auth` | login and refresh |
-| `/users` | own profile, user management |
-| `/clients` | clients |
-| `/vehicles` | vehicles, lookup by plate or client |
-| `/categories` | product categories |
-| `/products` | products, barcode lookup, low stock, stock movements |
-| `/service-orders` | orders, items, status changes, history by vehicle |
+| Path              | Content                                              |
+| ----------------- | ---------------------------------------------------- |
+| `/auth`           | login and refresh                                    |
+| `/users`          | own profile, user management                         |
+| `/clients`        | clients                                              |
+| `/vehicles`       | vehicles, lookup by plate or client                  |
+| `/categories`     | product categories                                   |
+| `/products`       | products, barcode lookup, low stock, stock movements |
+| `/service-orders` | orders, items, status changes, history by vehicle    |
 
 `POST /auth/login` returns an access token, valid for 24 hours, and a refresh token, valid for 7 days. Send the access token as `Authorization: Bearer <token>`. To renew it, call `POST /auth/refresh?refreshToken=<token>`.
 

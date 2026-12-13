@@ -80,8 +80,9 @@ public class UserController {
     @PutMapping("/{id}")
     @Operation(summary = "Update user")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponse> update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
-        return ResponseEntity.ok(userService.update(id, request));
+    public ResponseEntity<UserResponse> update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(userService.update(id, request, currentUser.getId()));
     }
 
     @DeleteMapping("/{id}")
