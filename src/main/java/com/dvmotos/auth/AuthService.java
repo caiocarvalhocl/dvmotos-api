@@ -51,6 +51,6 @@ public class AuthService {
                     .token(newToken).refreshToken(refreshToken).type("Bearer")
                     .expiresIn(jwtService.getJwtExpiration()).user(UserResponse.fromEntity(user)).build();
         }
-        throw new BusinessException("Token de renovação inválido ou expirado");
+        throw new InvalidTokenException("Token de renovação inválido ou expirado");
     }
 }

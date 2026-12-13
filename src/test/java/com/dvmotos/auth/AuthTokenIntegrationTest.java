@@ -81,7 +81,7 @@ class AuthTokenIntegrationTest {
     @Test
     @DisplayName("não deve aceitar o token de acesso para renovar a sessão")
     void shouldRejectAccessTokenOnRefresh() throws Exception {
-        refresh(jwtService.generateToken(operator)).andExpect(status().isBadRequest());
+        refresh(jwtService.generateToken(operator)).andExpect(status().isUnauthorized());
     }
 
     @Test
