@@ -1,6 +1,7 @@
 package com.dvmotos.service;
 
 import com.dvmotos.dto.request.UserRequest;
+import com.dvmotos.dto.request.UserUpdateRequest;
 import com.dvmotos.dto.response.UserResponse;
 import com.dvmotos.entity.Role;
 import com.dvmotos.entity.User;
@@ -192,6 +193,112 @@ class UserServiceTest {
           .isInstanceOf(BusinessException.class)
           .hasMessageContaining("própria conta");
 
+      verify(userRepository, never()).save(any());
+    }
+  }
+
+  @Nested
+  @DisplayName("updateMyProfile")
+  class UpdateMyProfile {
+
+    @Test
+    @DisplayName("deve bloquear um admin trocar seu próprio nível de acesso (updateMyProfile)")
+    void shouldBlockChangeOwnRole() {
+      UserRequest request = UserRequest
+              .builder()
+              .name(user.getName())
+              .email(user.getEmail())
+              .role(Role.OPERADOR)
+              .build();
+
+      when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+
+      assertThatThrownBy(() -> userService.updateMyProfile(user.getId(), request))
+              .isInstanceOf(BusinessException.class)
+              .hasMessageContaining("Não é possível alterar seu próprio nível de acesso");
+      assertThat(user.getRole()).isEqualTo(Role.ADMIN);
+      verify(userRepository, never()).save(any());
+    }
+  }
+
+  @Nested
+  @DisplayName("update")
+  class Update {
+
+    @Test
+    @DisplayName("deve permitir que um admin promova um operador")
+    void shouldPromoteOperatorToAdmin() {
+      user.setId(2L);
+      user.setRole(Role.OPERADOR);
+      UserUpdateRequest request = UserUpdateRequest
+              .builder()
+              .name(user.getName())
+              .email(user.getEmail())
+              .role(Role.ADMIN)
+              .build();
+
+      when(userRepository.findById(2L)).thenReturn(Optional.of(user));
+      when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+      UserResponse result = userService.update(2L, request, 1L);
+
+      assertThat(result.role()).isEqualTo(Role.ADMIN);
+    }
+
+    @Test
+    @DisplayName("deve permitir que um admin altere o próprio nome mantendo o nível de acesso")
+    void shouldUpdateOwnNameKeepingRole() {
+      UserUpdateRequest request = UserUpdateRequest
+              .builder()
+              .name("Novo Nome")
+              .email(user.getEmail())
+              .role(Role.ADMIN)
+              .build();
+
+      when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+      when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+      UserResponse result = userService.update(1L, request, 1L);
+
+      assertThat(result.name()).isEqualTo("Novo Nome");
+      assertThat(result.role()).isEqualTo(Role.ADMIN);
+    }
+
+    @Test
+    @DisplayName("deve bloquear um admin trocar seu próprio nível de acesso (update)")
+    void shouldBlockChangeOwnRoleOnUpdate() {
+      UserUpdateRequest request = UserUpdateRequest
+              .builder()
+              .name(user.getName())
+              .email(user.getEmail())
+              .role(Role.OPERADOR)
+              .build();
+
+      when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+
+      assertThatThrownBy(() -> userService.update(user.getId(), request, user.getId()))
+              .isInstanceOf(BusinessException.class)
+              .hasMessageContaining("Não é possível alterar seu próprio nível de acesso");
+      assertThat(user.getRole()).isEqualTo(Role.ADMIN);
+      verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("deve bloquear a troca do próprio nível de acesso com id acima de 127")
+    void shouldBlockChangeOwnRoleWithLargeId() {
+      user.setId(200L);
+      UserUpdateRequest request = UserUpdateRequest
+              .builder()
+              .name(user.getName())
+              .email(user.getEmail())
+              .role(Role.OPERADOR)
+              .build();
+
+      when(userRepository.findById(200L)).thenReturn(Optional.of(user));
+
+      assertThatThrownBy(() -> userService.update(200L, request, 200L))
+              .isInstanceOf(BusinessException.class)
+              .hasMessageContaining("Não é possível alterar seu próprio nível de acesso");
       verify(userRepository, never()).save(any());
     }
   }

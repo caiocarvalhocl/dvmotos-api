@@ -33,6 +33,10 @@ public class UserService {
             throw new BusinessException("E-mail já cadastrado para outro usuário");
         }
 
+        if (request.role() != null && user.getRole() == Role.ADMIN && user.getRole() != request.role()) {
+            throw new BusinessException("Não é possível alterar seu próprio nível de acesso");
+        }
+
         user.setName(request.name());
         user.setEmail(request.email());
 
@@ -100,7 +104,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse update(Long id, UserUpdateRequest request) {
+    public UserResponse update(Long id, UserUpdateRequest request, Long currentUserId) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
         if (!user.getEmail().equalsIgnoreCase(request.email()) && userRepository.existsByEmail(request.email())) {
@@ -108,8 +112,15 @@ public class UserService {
         }
         user.setName(request.name());
         user.setEmail(request.email());
-        if (request.role() != null)
-            user.setRole(request.role());
+
+        if (request.role() != null && user.getRole() != request.role()) {
+            if (!isTheUserLogged(id, currentUserId)) {
+                user.setRole(request.role());
+            } else {
+                throw new BusinessException("Não é possível alterar seu próprio nível de acesso");
+            }
+        }
+
         return UserResponse.fromEntity(userRepository.save(user));
     }
 
@@ -151,8 +162,12 @@ public class UserService {
     }
 
     private void ensureNotSelf(Long id, Long currentUserId) {
-        if (id.equals(currentUserId)) {
+        if (isTheUserLogged(id, currentUserId)) {
             throw new BusinessException("Você não pode ativar ou desativar a própria conta");
         }
+    }
+
+    private boolean isTheUserLogged(Long id, Long currentUserId) {
+        return id.equals(currentUserId);
     }
 }
