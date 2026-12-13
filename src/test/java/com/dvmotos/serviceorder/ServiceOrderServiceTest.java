@@ -1,5 +1,6 @@
 package com.dvmotos.serviceorder;
 
+import com.dvmotos.category.CategoryRepository;
 import com.dvmotos.client.Client;
 import com.dvmotos.client.ClientRepository;
 import com.dvmotos.exception.BusinessException;
@@ -8,7 +9,8 @@ import com.dvmotos.product.MovementType;
 import com.dvmotos.product.Product;
 import com.dvmotos.product.ProductRepository;
 import com.dvmotos.product.ProductService;
-import com.dvmotos.product.StockMovementRequest;
+import com.dvmotos.product.StockMovement;
+import com.dvmotos.product.StockMovementRepository;
 import com.dvmotos.user.User;
 import com.dvmotos.vehicle.Vehicle;
 import com.dvmotos.vehicle.VehicleRepository;
@@ -21,7 +23,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -53,9 +54,11 @@ class ServiceOrderServiceTest {
     private ProductRepository productRepository;
 
     @Mock
-    private ProductService productService;
+    private CategoryRepository categoryRepository;
 
-    @InjectMocks
+    @Mock
+    private StockMovementRepository stockMovementRepository;
+
     private ServiceOrderService serviceOrderService;
 
     private User user;
@@ -66,6 +69,10 @@ class ServiceOrderServiceTest {
 
     @BeforeEach
     void setUp() {
+        ProductService productService = new ProductService(productRepository, categoryRepository, stockMovementRepository);
+        serviceOrderService = new ServiceOrderService(serviceOrderRepository, serviceOrderItemRepository,
+                clientRepository, vehicleRepository, productRepository, productService);
+
         user = User.builder().name("Admin").build();
         user.setId(1L);
 
@@ -98,6 +105,7 @@ class ServiceOrderServiceTest {
             stubClientAndVehicle(client, vehicle);
             stubSave();
             when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
+            when(stockMovementRepository.save(any(StockMovement.class))).thenAnswer(i -> i.getArgument(0));
 
             ServiceOrderResponse result = serviceOrderService.create(
                     request(1L, 1L, new BigDecimal("10.00"), partItem(1L, 2), serviceItem()), user);
@@ -106,7 +114,9 @@ class ServiceOrderServiceTest {
             assertThat(result.partsAmount()).isEqualByComparingTo("90.00");
             assertThat(result.servicesAmount()).isEqualByComparingTo("80.00");
             assertThat(result.totalAmount()).isEqualByComparingTo("160.00");
-            assertStockMovement(MovementType.OUT, 2);
+            ArgumentCaptor<ServiceOrder> savedOrder = ArgumentCaptor.forClass(ServiceOrder.class);
+            verify(serviceOrderRepository, times(2)).save(savedOrder.capture());
+            assertStockMovement(MovementType.OUT, 2, savedOrder.getValue());
         }
 
         @Test
@@ -117,7 +127,7 @@ class ServiceOrderServiceTest {
 
             serviceOrderService.create(request(1L, 1L, null, partItem(null, 1), serviceItem()), user);
 
-            verifyNoInteractions(productRepository, productService);
+            verifyNoInteractions(productRepository, stockMovementRepository);
         }
 
         @Test
@@ -191,7 +201,7 @@ class ServiceOrderServiceTest {
                     .isInstanceOf(BusinessException.class)
                     .hasMessageContaining("inativo");
 
-            verifyNoInteractions(productService);
+            verifyNoInteractions(stockMovementRepository);
         }
     }
 
@@ -316,12 +326,13 @@ class ServiceOrderServiceTest {
             stubOrderForUpdate();
             stubSave();
             when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
+            when(stockMovementRepository.save(any(StockMovement.class))).thenAnswer(i -> i.getArgument(0));
 
             ServiceOrderResponse result = serviceOrderService.addItem(1L, partItem(1L, 3), user);
 
             assertThat(result.items()).hasSize(1);
             assertThat(result.totalAmount()).isEqualByComparingTo("135.00");
-            assertStockMovement(MovementType.OUT, 3);
+            assertStockMovement(MovementType.OUT, 3, order);
         }
 
         @ParameterizedTest
@@ -334,7 +345,7 @@ class ServiceOrderServiceTest {
             assertThatThrownBy(() -> serviceOrderService.addItem(1L, partItem(1L, 1), user))
                     .isInstanceOf(BusinessException.class);
 
-            verifyNoInteractions(productService);
+            verifyNoInteractions(stockMovementRepository);
         }
 
         @Test
@@ -349,7 +360,7 @@ class ServiceOrderServiceTest {
                     .hasMessageContaining("inativo");
 
             assertThat(order.getItems()).isEmpty();
-            verifyNoInteractions(productService);
+            verifyNoInteractions(stockMovementRepository);
         }
     }
 
@@ -366,12 +377,14 @@ class ServiceOrderServiceTest {
             order.getItems().add(part);
             stubOrderForUpdate();
             stubSave();
+            when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
+            when(stockMovementRepository.save(any(StockMovement.class))).thenAnswer(i -> i.getArgument(0));
 
             ServiceOrderResponse result = serviceOrderService.removeItem(1L, 10L, user);
 
             assertThat(result.items()).isEmpty();
             assertThat(result.totalAmount()).isEqualByComparingTo("0");
-            assertStockMovement(MovementType.IN, 2);
+            assertStockMovement(MovementType.IN, 2, order);
             verify(serviceOrderItemRepository).delete(part);
         }
 
@@ -383,7 +396,7 @@ class ServiceOrderServiceTest {
             assertThatThrownBy(() -> serviceOrderService.removeItem(1L, 99L, user))
                     .isInstanceOf(ResourceNotFoundException.class);
 
-            verifyNoInteractions(productService);
+            verifyNoInteractions(stockMovementRepository);
         }
     }
 
@@ -455,10 +468,12 @@ class ServiceOrderServiceTest {
             order.getItems().add(item(11L, ServiceOrderItemType.SERVICE, null, 1, "80.00"));
             stubOrderForUpdate();
             stubSave();
+            when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
+            when(stockMovementRepository.save(any(StockMovement.class))).thenAnswer(i -> i.getArgument(0));
 
             serviceOrderService.changeStatus(1L, ServiceOrderStatus.CANCELLED, user);
 
-            assertStockMovement(MovementType.IN, 2);
+            assertStockMovement(MovementType.IN, 2, order);
         }
     }
 
@@ -537,10 +552,11 @@ class ServiceOrderServiceTest {
         when(serviceOrderRepository.save(any(ServiceOrder.class))).thenAnswer(i -> i.getArgument(0));
     }
 
-    private void assertStockMovement(MovementType type, int quantity) {
-        ArgumentCaptor<StockMovementRequest> movement = ArgumentCaptor.forClass(StockMovementRequest.class);
-        verify(productService).addStockMovement(eq(1L), movement.capture(), eq(user));
-        assertThat(movement.getValue().type()).isEqualTo(type);
-        assertThat(movement.getValue().quantity()).isEqualTo(quantity);
+    private void assertStockMovement(MovementType type, int quantity, ServiceOrder expectedOrder) {
+        ArgumentCaptor<StockMovement> movement = ArgumentCaptor.forClass(StockMovement.class);
+        verify(stockMovementRepository).save(movement.capture());
+        assertThat(movement.getValue().getType()).isEqualTo(type);
+        assertThat(movement.getValue().getQuantity()).isEqualTo(quantity);
+        assertThat(movement.getValue().getServiceOrder()).isSameAs(expectedOrder);
     }
 }

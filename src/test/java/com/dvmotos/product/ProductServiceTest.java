@@ -267,6 +267,7 @@ class ProductServiceTest {
             when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
             when(stockMovementRepository.save(any(StockMovement.class))).thenAnswer(i -> {
                 StockMovement mov = i.getArgument(0);
+                assertThat(mov.getServiceOrder()).isNull();
                 mov.setId(1L);
                 return mov;
             });
