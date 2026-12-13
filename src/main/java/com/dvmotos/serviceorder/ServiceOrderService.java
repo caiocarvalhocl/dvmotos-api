@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -84,6 +85,9 @@ public class ServiceOrderService {
 
         // Adiciona itens se vieram na criação
         if (request.items() != null && !request.items().isEmpty()) {
+            lockProducts(request.items().stream()
+                    .filter(item -> item.type() == ServiceOrderItemType.PART)
+                    .map(ServiceOrderItemRequest::productId));
             for (ServiceOrderItemRequest itemReq : request.items()) {
                 addItemToOrder(order, itemReq, authenticatedUser);
             }
@@ -166,6 +170,11 @@ public class ServiceOrderService {
 
         // Ao cancelar, estorna estoque de todas as peças
         if (newStatus == ServiceOrderStatus.CANCELLED) {
+            lockProducts(order.getItems().stream()
+                    .filter(item -> item.getType() == ServiceOrderItemType.PART)
+                    .map(ServiceOrderItem::getProduct)
+                    .filter(Objects::nonNull)
+                    .map(Product::getId));
             for (ServiceOrderItem item : order.getItems()) {
                 restoreItemStock(order, item, "Estorno - OS #" + id + " cancelada", currentUser);
             }
@@ -239,6 +248,15 @@ public class ServiceOrderService {
         }
     }
 
+    private void lockProducts(Stream<Long> productIds) {
+        productIds.filter(Objects::nonNull).distinct().sorted().forEachOrdered(this::getProductForUpdate);
+    }
+
+    private Product getProductForUpdate(Long id) {
+        return productRepository.findByIdWithLock(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Produto", id));
+    }
+
     private void addItemToOrder(ServiceOrder order, ServiceOrderItemRequest req, User currentUser) {
         ServiceOrderItem item = ServiceOrderItem.builder()
                 .serviceOrder(order)
@@ -251,8 +269,7 @@ public class ServiceOrderService {
 
         // Se for peça, vincula produto e baixa estoque
         if (req.type() == ServiceOrderItemType.PART && req.productId() != null) {
-            Product product = productRepository.findByIdWithLock(req.productId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Produto", req.productId()));
+            Product product = getProductForUpdate(req.productId());
 
             if (!product.getActive()) throw new BusinessException("Produto inativo");
 
