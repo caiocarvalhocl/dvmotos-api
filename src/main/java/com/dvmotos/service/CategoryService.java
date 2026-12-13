@@ -52,12 +52,12 @@ public class CategoryService {
 
     @Transactional
     public CategoryResponse create(CategoryRequest request) {
-        if (categoryRepository.existsByNameIgnoreCase(request.getName())) {
+        if (categoryRepository.existsByNameIgnoreCase(request.name())) {
             throw new BusinessException("Já existe uma categoria com este nome");
         }
         Category category = Category.builder()
-                .name(request.getName())
-                .description(request.getDescription())
+                .name(request.name())
+                .description(request.description())
                 .build();
         return CategoryResponse.fromEntity(categoryRepository.save(category));
     }
@@ -67,12 +67,12 @@ public class CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", id));
 
-        if (!categoryRepository.findByNameIgnoreCaseAndIdNot(request.getName(), id).isEmpty()) {
+        if (!categoryRepository.findByNameIgnoreCaseAndIdNot(request.name(), id).isEmpty()) {
             throw new BusinessException("Já existe uma categoria com este nome");
         }
 
-        category.setName(request.getName());
-        category.setDescription(request.getDescription());
+        category.setName(request.name());
+        category.setDescription(request.description());
         return CategoryResponse.fromEntity(categoryRepository.save(category));
     }
 

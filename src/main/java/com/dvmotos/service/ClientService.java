@@ -44,37 +44,37 @@ public class ClientService {
 
     @Transactional
     public ClientResponse create(ClientRequest request) {
-        if (request.getDocumentNumber() != null && !request.getDocumentNumber().isBlank()
-                && clientRepository.existsByDocumentNumber(request.getDocumentNumber())) {
+        if (request.documentNumber() != null && !request.documentNumber().isBlank()
+                && clientRepository.existsByDocumentNumber(request.documentNumber())) {
             throw new BusinessException("CPF já cadastrado em outro cliente");
         }
         Client client = Client.builder()
-                .name(request.getName()).documentNumber(request.getDocumentNumber())
-                .phone(request.getPhone()).email(request.getEmail())
-                .address(request.getAddress()).city(request.getCity())
-                .state(request.getState()).zipCode(request.getZipCode())
-                .notes(request.getNotes()).build();
+                .name(request.name()).documentNumber(request.documentNumber())
+                .phone(request.phone()).email(request.email())
+                .address(request.address()).city(request.city())
+                .state(request.state()).zipCode(request.zipCode())
+                .notes(request.notes()).build();
         return ClientResponse.fromEntity(clientRepository.save(client));
     }
 
     @Transactional
     public ClientResponse update(Long id, ClientRequest request) {
         Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Client", id));
-        if (request.getDocumentNumber() != null && !request.getDocumentNumber().isBlank()
-                && !request.getDocumentNumber().equals(client.getDocumentNumber())) {
-            if (clientRepository.existsByDocumentNumber(request.getDocumentNumber())) {
+        if (request.documentNumber() != null && !request.documentNumber().isBlank()
+                && !request.documentNumber().equals(client.getDocumentNumber())) {
+            if (clientRepository.existsByDocumentNumber(request.documentNumber())) {
                 throw new BusinessException("CPF já cadastrado em outro cliente");
             }
         }
-        client.setName(request.getName());
-        client.setDocumentNumber(request.getDocumentNumber());
-        client.setPhone(request.getPhone());
-        client.setEmail(request.getEmail());
-        client.setAddress(request.getAddress());
-        client.setCity(request.getCity());
-        client.setState(request.getState());
-        client.setZipCode(request.getZipCode());
-        client.setNotes(request.getNotes());
+        client.setName(request.name());
+        client.setDocumentNumber(request.documentNumber());
+        client.setPhone(request.phone());
+        client.setEmail(request.email());
+        client.setAddress(request.address());
+        client.setCity(request.city());
+        client.setState(request.state());
+        client.setZipCode(request.zipCode());
+        client.setNotes(request.notes());
         return ClientResponse.fromEntity(clientRepository.save(client));
     }
 

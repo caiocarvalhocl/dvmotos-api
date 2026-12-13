@@ -48,11 +48,12 @@ class UserServiceTest {
         .build();
     user.setId(1L);
 
-    userRequest = new UserRequest();
-    userRequest.setName("Admin");
-    userRequest.setEmail("admin@dvmotos.com.br");
-    userRequest.setPassword("admin123");
-    userRequest.setRole(Role.ADMIN);
+    userRequest = UserRequest.builder()
+            .name("Admin")
+            .email("admin@dvmotos.com.br")
+            .password("admin123")
+            .role(Role.ADMIN)
+            .build();
   }
 
   @Nested
@@ -68,9 +69,9 @@ class UserServiceTest {
 
       UserResponse result = userService.create(userRequest);
 
-      assertThat(result.getName()).isEqualTo("Admin");
-      assertThat(result.getEmail()).isEqualTo("admin@dvmotos.com.br");
-      assertThat(result.getRole()).isEqualTo(Role.ADMIN);
+      assertThat(result.name()).isEqualTo("Admin");
+      assertThat(result.email()).isEqualTo("admin@dvmotos.com.br");
+      assertThat(result.role()).isEqualTo(Role.ADMIN);
       verify(userRepository).save(any(User.class));
     }
 
@@ -89,7 +90,7 @@ class UserServiceTest {
     @Test
     @DisplayName("deve lançar exceção quando senha não informada")
     void shouldThrowExceptionWhenPasswordNotProvided() {
-      userRequest.setPassword(null);
+      userRequest = userRequest.toBuilder().password(null).build();
       when(userRepository.existsByEmail("admin@dvmotos.com.br")).thenReturn(false);
 
       assertThatThrownBy(() -> userService.create(userRequest))
@@ -100,7 +101,7 @@ class UserServiceTest {
     @Test
     @DisplayName("deve usar role OPERADOR como padrão")
     void shouldUseOperadorAsDefaultRole() {
-      userRequest.setRole(null);
+      userRequest = userRequest.toBuilder().role(null).build();
       when(userRepository.existsByEmail("admin@dvmotos.com.br")).thenReturn(false);
       when(passwordEncoder.encode("admin123")).thenReturn("hashedPassword");
       when(userRepository.save(any(User.class))).thenAnswer(i -> {
@@ -111,7 +112,7 @@ class UserServiceTest {
 
       UserResponse result = userService.create(userRequest);
 
-      assertThat(result.getRole()).isEqualTo(Role.OPERADOR);
+      assertThat(result.role()).isEqualTo(Role.OPERADOR);
     }
   }
 
@@ -169,7 +170,7 @@ class UserServiceTest {
 
       UserResponse result = userService.toggleStatus(1L, 2L);
 
-      assertThat(result.getActive()).isFalse();
+      assertThat(result.active()).isFalse();
     }
 
     @Test
@@ -181,7 +182,7 @@ class UserServiceTest {
 
       UserResponse result = userService.toggleStatus(1L, 2L);
 
-      assertThat(result.getActive()).isTrue();
+      assertThat(result.active()).isTrue();
     }
 
     @Test

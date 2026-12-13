@@ -2,29 +2,28 @@ package com.dvmotos.dto.request;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import lombok.Data;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Builder;
 
-@Data
-public class ServiceOrderRequest {
+@Builder(toBuilder = true)
+public record ServiceOrderRequest(
+        @NotNull(message = "Cliente é obrigatório")
+        Long clientId,
+        @NotNull(message = "Veículo é obrigatório")
+        Long vehicleId,
+        Integer entryMileage,
+        @Size(max = 2000, message = "Observações devem ter no máximo 2000 caracteres")
+        String notes,
+        @DecimalMin(value = "0.00", message = "Desconto deve ser positivo")
+        BigDecimal discountAmount,
+        @Valid
+        List<ServiceOrderItemRequest> items) {
 
-    @NotNull(message = "Cliente é obrigatório")
-    private Long clientId;
-
-    @NotNull(message = "Veículo é obrigatório")
-    private Long vehicleId;
-
-    private Integer entryMileage;
-
-    @Size(max = 2000, message = "Observações devem ter no máximo 2000 caracteres")
-    private String notes;
-
-    @DecimalMin(value = "0.00", message = "Desconto deve ser positivo")
-    private BigDecimal discountAmount = BigDecimal.ZERO;
-
-    @Valid
-    private List<ServiceOrderItemRequest> items = new ArrayList<>();
+    public ServiceOrderRequest {
+        discountAmount = discountAmount == null ? BigDecimal.ZERO : discountAmount;
+        items = items == null ? new ArrayList<>() : items;
+    }
 }

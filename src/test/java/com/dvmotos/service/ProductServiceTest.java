@@ -73,15 +73,16 @@ class ProductServiceTest {
         .build();
     product.setId(1L);
 
-    productRequest = new ProductRequest();
-    productRequest.setName("Óleo Motor 10W40");
-    productRequest.setBarcode("7891234567890");
-    productRequest.setCategoryId(1L);
-    productRequest.setCostPrice(new BigDecimal("25.00"));
-    productRequest.setSalePrice(new BigDecimal("45.00"));
-    productRequest.setStockQuantity(50);
-    productRequest.setMinimumStock(10);
-    productRequest.setUnit("UN");
+    productRequest = ProductRequest.builder()
+            .name("Óleo Motor 10W40")
+            .barcode("7891234567890")
+            .categoryId(1L)
+            .costPrice(new BigDecimal("25.00"))
+            .salePrice(new BigDecimal("45.00"))
+            .stockQuantity(50)
+            .minimumStock(10)
+            .unit("UN")
+            .build();
 
     user = User.builder()
         .name("Admin")
@@ -103,15 +104,15 @@ class ProductServiceTest {
 
       ProductResponse result = productService.create(productRequest);
 
-      assertThat(result.getName()).isEqualTo("Óleo Motor 10W40");
-      assertThat(result.getCategoryName()).isEqualTo("Óleo e Lubrificantes");
+      assertThat(result.name()).isEqualTo("Óleo Motor 10W40");
+      assertThat(result.categoryName()).isEqualTo("Óleo e Lubrificantes");
       verify(productRepository).save(any(Product.class));
     }
 
     @Test
     @DisplayName("deve criar produto sem categoria")
     void shouldCreateProductWithoutCategory() {
-      productRequest.setCategoryId(null);
+      productRequest = productRequest.toBuilder().categoryId(null).build();
       Product productWithoutCategory = Product.builder()
           .name("Óleo Motor 10W40")
           .salePrice(new BigDecimal("45.00"))
@@ -124,7 +125,7 @@ class ProductServiceTest {
 
       ProductResponse result = productService.create(productRequest);
 
-      assertThat(result.getCategoryName()).isNull();
+      assertThat(result.categoryName()).isNull();
       verify(categoryRepository, never()).findById(any());
     }
 
@@ -132,7 +133,7 @@ class ProductServiceTest {
     @ValueSource(strings = { "", "   " })
     @DisplayName("deve gravar código de barras em branco como nulo")
     void shouldSaveBlankBarcodeAsNull(String blank) {
-      productRequest.setBarcode(blank);
+      productRequest = productRequest.toBuilder().barcode(blank).build();
       when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
       when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -175,7 +176,7 @@ class ProductServiceTest {
     @ValueSource(strings = { "", "   " })
     @DisplayName("deve gravar código de barras em branco como nulo ao atualizar")
     void shouldSaveBlankBarcodeAsNullOnUpdate(String blank) {
-      productRequest.setBarcode(blank);
+      productRequest = productRequest.toBuilder().barcode(blank).build();
       when(productRepository.findById(1L)).thenReturn(Optional.of(product));
       when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
       when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
@@ -199,8 +200,8 @@ class ProductServiceTest {
 
       ProductResponse result = productService.findById(1L);
 
-      assertThat(result.getId()).isEqualTo(1L);
-      assertThat(result.getName()).isEqualTo("Óleo Motor 10W40");
+      assertThat(result.id()).isEqualTo(1L);
+      assertThat(result.name()).isEqualTo("Óleo Motor 10W40");
     }
 
     @Test
@@ -226,7 +227,7 @@ class ProductServiceTest {
 
       ProductResponse result = productService.findById(1L);
 
-      assertThat(result.getLowStock()).isTrue();
+      assertThat(result.lowStock()).isTrue();
     }
 
     @Test
@@ -238,7 +239,7 @@ class ProductServiceTest {
 
       ProductResponse result = productService.findById(1L);
 
-      assertThat(result.getLowStock()).isFalse();
+      assertThat(result.lowStock()).isFalse();
     }
 
     @Test
@@ -250,7 +251,7 @@ class ProductServiceTest {
 
       ProductResponse result = productService.findById(1L);
 
-      assertThat(result.getLowStock()).isTrue();
+      assertThat(result.lowStock()).isTrue();
     }
   }
 
@@ -261,10 +262,11 @@ class ProductServiceTest {
     @Test
     @DisplayName("deve adicionar entrada de estoque")
     void shouldAddStockIn() {
-      StockMovementRequest request = new StockMovementRequest();
-      request.setType(MovementType.IN);
-      request.setQuantity(20);
-      request.setReason("Compra fornecedor");
+      StockMovementRequest request = StockMovementRequest.builder()
+              .type(MovementType.IN)
+              .quantity(20)
+              .reason("Compra fornecedor")
+              .build();
 
       when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
       when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
@@ -276,18 +278,19 @@ class ProductServiceTest {
 
       StockMovementResponse result = productService.addStockMovement(1L, request, user);
 
-      assertThat(result.getPreviousQuantity()).isEqualTo(50);
-      assertThat(result.getNewQuantity()).isEqualTo(70);
-      assertThat(result.getType()).isEqualTo(MovementType.IN);
+      assertThat(result.previousQuantity()).isEqualTo(50);
+      assertThat(result.newQuantity()).isEqualTo(70);
+      assertThat(result.type()).isEqualTo(MovementType.IN);
     }
 
     @Test
     @DisplayName("deve adicionar saída de estoque")
     void shouldAddStockOut() {
-      StockMovementRequest request = new StockMovementRequest();
-      request.setType(MovementType.OUT);
-      request.setQuantity(10);
-      request.setReason("Venda");
+      StockMovementRequest request = StockMovementRequest.builder()
+              .type(MovementType.OUT)
+              .quantity(10)
+              .reason("Venda")
+              .build();
 
       when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
       when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
@@ -299,17 +302,18 @@ class ProductServiceTest {
 
       StockMovementResponse result = productService.addStockMovement(1L, request, user);
 
-      assertThat(result.getPreviousQuantity()).isEqualTo(50);
-      assertThat(result.getNewQuantity()).isEqualTo(40);
-      assertThat(result.getType()).isEqualTo(MovementType.OUT);
+      assertThat(result.previousQuantity()).isEqualTo(50);
+      assertThat(result.newQuantity()).isEqualTo(40);
+      assertThat(result.type()).isEqualTo(MovementType.OUT);
     }
 
     @Test
     @DisplayName("deve lançar exceção quando saída maior que estoque")
     void shouldThrowExceptionWhenOutExceedsStock() {
-      StockMovementRequest request = new StockMovementRequest();
-      request.setType(MovementType.OUT);
-      request.setQuantity(100);
+      StockMovementRequest request = StockMovementRequest.builder()
+              .type(MovementType.OUT)
+              .quantity(100)
+              .build();
 
       when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
 
@@ -321,10 +325,11 @@ class ProductServiceTest {
     @Test
     @DisplayName("deve fazer ajuste de estoque")
     void shouldAdjustStock() {
-      StockMovementRequest request = new StockMovementRequest();
-      request.setType(MovementType.ADJUSTMENT);
-      request.setQuantity(30);
-      request.setReason("Ajuste inventário");
+      StockMovementRequest request = StockMovementRequest.builder()
+              .type(MovementType.ADJUSTMENT)
+              .quantity(30)
+              .reason("Ajuste inventário")
+              .build();
 
       when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
       when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
@@ -336,18 +341,19 @@ class ProductServiceTest {
 
       StockMovementResponse result = productService.addStockMovement(1L, request, user);
 
-      assertThat(result.getPreviousQuantity()).isEqualTo(50);
-      assertThat(result.getNewQuantity()).isEqualTo(30);
-      assertThat(result.getType()).isEqualTo(MovementType.ADJUSTMENT);
+      assertThat(result.previousQuantity()).isEqualTo(50);
+      assertThat(result.newQuantity()).isEqualTo(30);
+      assertThat(result.type()).isEqualTo(MovementType.ADJUSTMENT);
     }
 
     @Test
     @DisplayName("deve fazer ajuste de estoque para zero")
     void shouldAdjustStockToZero() {
-      StockMovementRequest request = new StockMovementRequest();
-      request.setType(MovementType.ADJUSTMENT);
-      request.setQuantity(0);
-      request.setReason("Ajuste inventário");
+      StockMovementRequest request = StockMovementRequest.builder()
+              .type(MovementType.ADJUSTMENT)
+              .quantity(0)
+              .reason("Ajuste inventário")
+              .build();
 
       when(productRepository.findByIdWithLock(1L)).thenReturn(Optional.of(product));
       when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
@@ -359,18 +365,19 @@ class ProductServiceTest {
 
       StockMovementResponse result = productService.addStockMovement(1L, request, user);
 
-      assertThat(result.getPreviousQuantity()).isEqualTo(50);
-      assertThat(result.getNewQuantity()).isEqualTo(0);
-      assertThat(result.getType()).isEqualTo(MovementType.ADJUSTMENT);
+      assertThat(result.previousQuantity()).isEqualTo(50);
+      assertThat(result.newQuantity()).isEqualTo(0);
+      assertThat(result.type()).isEqualTo(MovementType.ADJUSTMENT);
     }
 
     @ParameterizedTest
     @EnumSource(value = MovementType.class, names = { "IN", "OUT" })
     @DisplayName("deve recusar entrada ou saída com quantidade zero")
     void shouldRejectZeroQuantityForEntryAndExit(MovementType type) {
-      StockMovementRequest request = new StockMovementRequest();
-      request.setType(type);
-      request.setQuantity(0);
+      StockMovementRequest request = StockMovementRequest.builder()
+              .type(type)
+              .quantity(0)
+              .build();
 
       assertThatThrownBy(() -> productService.addStockMovement(1L, request, user))
           .isInstanceOf(BusinessException.class)
@@ -393,7 +400,7 @@ class ProductServiceTest {
 
       ProductResponse result = productService.toggleStatus(1L);
 
-      assertThat(result.getActive()).isFalse();
+      assertThat(result.active()).isFalse();
     }
 
     @Test
@@ -405,7 +412,7 @@ class ProductServiceTest {
 
       ProductResponse result = productService.toggleStatus(1L);
 
-      assertThat(result.getActive()).isTrue();
+      assertThat(result.active()).isTrue();
     }
   }
 }

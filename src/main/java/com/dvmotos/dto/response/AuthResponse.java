@@ -1,15 +1,12 @@
 package com.dvmotos.dto.response;
 
-import lombok.*;
+import lombok.Builder;
 
-@Data
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class AuthResponse {
-    private String token;
-    private String refreshToken;
-    private String type;
-    private Long expiresIn;
-    private UserResponse user;
+public record AuthResponse(
+        String token,
+        String refreshToken,
+        String type,
+        Long expiresIn,
+        UserResponse user) {
 }

@@ -50,9 +50,10 @@ class CategoryServiceTest {
         .products(Collections.emptyList())
         .build();
 
-    categoryRequest = new CategoryRequest();
-    categoryRequest.setName("Óleo e Lubrificantes");
-    categoryRequest.setDescription("Óleos de motor e lubrificantes");
+    categoryRequest = CategoryRequest.builder()
+            .name("Óleo e Lubrificantes")
+            .description("Óleos de motor e lubrificantes")
+            .build();
 
     pageable = PageRequest.of(0, 20);
   }
@@ -70,7 +71,7 @@ class CategoryServiceTest {
       Page<CategoryResponse> result = categoryService.findAll(null, null, pageable);
 
       assertThat(result.getContent()).hasSize(1);
-      assertThat(result.getContent().get(0).getName()).isEqualTo("Óleo e Lubrificantes");
+      assertThat(result.getContent().get(0).name()).isEqualTo("Óleo e Lubrificantes");
       verify(categoryRepository).findAll(pageable);
     }
 
@@ -122,8 +123,8 @@ class CategoryServiceTest {
 
       CategoryResponse result = categoryService.findById(1L);
 
-      assertThat(result.getId()).isEqualTo(1L);
-      assertThat(result.getName()).isEqualTo("Óleo e Lubrificantes");
+      assertThat(result.id()).isEqualTo(1L);
+      assertThat(result.name()).isEqualTo("Óleo e Lubrificantes");
     }
 
     @Test
@@ -148,7 +149,7 @@ class CategoryServiceTest {
 
       CategoryResponse result = categoryService.create(categoryRequest);
 
-      assertThat(result.getName()).isEqualTo("Óleo e Lubrificantes");
+      assertThat(result.name()).isEqualTo("Óleo e Lubrificantes");
       verify(categoryRepository).save(any(Category.class));
     }
 
@@ -179,7 +180,7 @@ class CategoryServiceTest {
 
       CategoryResponse result = categoryService.update(1L, categoryRequest);
 
-      assertThat(result.getName()).isEqualTo("Óleo e Lubrificantes");
+      assertThat(result.name()).isEqualTo("Óleo e Lubrificantes");
       verify(categoryRepository).save(any(Category.class));
     }
 
@@ -210,7 +211,7 @@ class CategoryServiceTest {
 
       CategoryResponse result = categoryService.toggleStatus(1L);
 
-      assertThat(result.getActive()).isFalse();
+      assertThat(result.active()).isFalse();
     }
 
     @Test
@@ -222,7 +223,7 @@ class CategoryServiceTest {
 
       CategoryResponse result = categoryService.toggleStatus(1L);
 
-      assertThat(result.getActive()).isTrue();
+      assertThat(result.active()).isTrue();
     }
   }
 }

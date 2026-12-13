@@ -2,22 +2,20 @@ package com.dvmotos.dto.response;
 
 import com.dvmotos.entity.ServiceOrderItem;
 import com.dvmotos.entity.ServiceOrderItemType;
-import lombok.Builder;
-import lombok.Data;
 
 import java.math.BigDecimal;
+import lombok.Builder;
 
-@Data
 @Builder
-public class ServiceOrderItemResponse {
-    private Long id;
-    private ServiceOrderItemType type;
-    private Long productId;
-    private String productName;
-    private String description;
-    private Integer quantity;
-    private BigDecimal unitPrice;
-    private BigDecimal totalPrice;
+public record ServiceOrderItemResponse(
+        Long id,
+        ServiceOrderItemType type,
+        Long productId,
+        String productName,
+        String description,
+        Integer quantity,
+        BigDecimal unitPrice,
+        BigDecimal totalPrice) {
 
     public static ServiceOrderItemResponse fromEntity(ServiceOrderItem item) {
         return ServiceOrderItemResponse.builder()

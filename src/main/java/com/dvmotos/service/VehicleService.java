@@ -64,22 +64,22 @@ public class VehicleService {
 
     @Transactional
     public VehicleResponse create(VehicleRequest request) {
-        Client client = clientRepository.findById(request.getClientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.getClientId()));
+        Client client = clientRepository.findById(request.clientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
 
-        String plate = request.getLicensePlate().toUpperCase().replace("-", "");
+        String plate = request.licensePlate().toUpperCase().replace("-", "");
         if (vehicleRepository.existsByLicensePlate(plate)) {
             throw new BusinessException("Um veículo com esta placa já existe");
         }
-        if (request.getChassisNumber() != null && !request.getChassisNumber().isBlank()
-                && vehicleRepository.existsByChassisNumber(request.getChassisNumber())) {
+        if (request.chassisNumber() != null && !request.chassisNumber().isBlank()
+                && vehicleRepository.existsByChassisNumber(request.chassisNumber())) {
             throw new BusinessException("Um veículo com este número de chassi já existe");
         }
         Vehicle vehicle = Vehicle.builder()
-                .client(client).licensePlate(plate).brand(request.getBrand())
-                .model(request.getModel()).year(request.getYear()).color(request.getColor())
-                .chassisNumber(request.getChassisNumber()).currentMileage(request.getCurrentMileage())
-                .notes(request.getNotes()).build();
+                .client(client).licensePlate(plate).brand(request.brand())
+                .model(request.model()).year(request.year()).color(request.color())
+                .chassisNumber(request.chassisNumber()).currentMileage(request.currentMileage())
+                .notes(request.notes()).build();
         return VehicleResponse.fromEntity(vehicleRepository.save(vehicle));
     }
 
@@ -87,27 +87,27 @@ public class VehicleService {
     public VehicleResponse update(Long id, VehicleRequest request) {
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", id));
-        Client client = clientRepository.findById(request.getClientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.getClientId()));
-        String plate = request.getLicensePlate().toUpperCase().replace("-", "");
+        Client client = clientRepository.findById(request.clientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
+        String plate = request.licensePlate().toUpperCase().replace("-", "");
         if (!plate.equals(vehicle.getLicensePlate()) && vehicleRepository.existsByLicensePlate(plate)) {
             throw new BusinessException("Um veículo com esta placa já existe");
         }
-        if (request.getChassisNumber() != null && !request.getChassisNumber().isBlank()
-                && !request.getChassisNumber().equals(vehicle.getChassisNumber())) {
-            if (vehicleRepository.existsByChassisNumber(request.getChassisNumber())) {
+        if (request.chassisNumber() != null && !request.chassisNumber().isBlank()
+                && !request.chassisNumber().equals(vehicle.getChassisNumber())) {
+            if (vehicleRepository.existsByChassisNumber(request.chassisNumber())) {
                 throw new BusinessException("Um veículo com este número de chassi já existe");
             }
         }
         vehicle.setClient(client);
         vehicle.setLicensePlate(plate);
-        vehicle.setBrand(request.getBrand());
-        vehicle.setModel(request.getModel());
-        vehicle.setYear(request.getYear());
-        vehicle.setColor(request.getColor());
-        vehicle.setChassisNumber(request.getChassisNumber());
-        vehicle.setCurrentMileage(request.getCurrentMileage());
-        vehicle.setNotes(request.getNotes());
+        vehicle.setBrand(request.brand());
+        vehicle.setModel(request.model());
+        vehicle.setYear(request.year());
+        vehicle.setColor(request.color());
+        vehicle.setChassisNumber(request.chassisNumber());
+        vehicle.setCurrentMileage(request.currentMileage());
+        vehicle.setNotes(request.notes());
         return VehicleResponse.fromEntity(vehicleRepository.save(vehicle));
     }
 

@@ -57,13 +57,14 @@ class ClientServiceTest {
                 .build();
         client.setId(1L);
 
-        clientRequest = new ClientRequest();
-        clientRequest.setName("João da Silva");
-        clientRequest.setDocumentNumber("123.456.789-00");
-        clientRequest.setPhone("(11) 99999-9999");
-        clientRequest.setEmail("joao@email.com");
-        clientRequest.setCity("São Paulo");
-        clientRequest.setState("SP");
+        clientRequest = ClientRequest.builder()
+                .name("João da Silva")
+                .documentNumber("123.456.789-00")
+                .phone("(11) 99999-9999")
+                .email("joao@email.com")
+                .city("São Paulo")
+                .state("SP")
+                .build();
 
         pageable = PageRequest.of(0, 20);
     }
@@ -81,7 +82,7 @@ class ClientServiceTest {
             Page<ClientResponse> result = clientService.findAll(null, null, pageable);
 
             assertThat(result.getContent()).hasSize(1);
-            assertThat(result.getContent().get(0).getName()).isEqualTo("João da Silva");
+            assertThat(result.getContent().get(0).name()).isEqualTo("João da Silva");
         }
 
         @Test
@@ -121,19 +122,19 @@ class ClientServiceTest {
 
             ClientResponse result = clientService.create(clientRequest);
 
-            assertThat(result.getName()).isEqualTo("João da Silva");
+            assertThat(result.name()).isEqualTo("João da Silva");
             verify(clientRepository).save(any(Client.class));
         }
 
         @Test
         @DisplayName("deve criar cliente sem documento")
         void shouldCreateClientWithoutDocument() {
-            clientRequest.setDocumentNumber(null);
+            clientRequest = clientRequest.toBuilder().documentNumber(null).build();
             when(clientRepository.save(any(Client.class))).thenReturn(client);
 
             ClientResponse result = clientService.create(clientRequest);
 
-            assertThat(result.getName()).isEqualTo("João da Silva");
+            assertThat(result.name()).isEqualTo("João da Silva");
             verify(clientRepository, never()).existsByDocumentNumber(any());
         }
 
@@ -141,7 +142,7 @@ class ClientServiceTest {
         @ValueSource(strings = { "", "   " })
         @DisplayName("deve gravar CPF em branco como nulo")
         void shouldSaveBlankDocumentAsNull(String blank) {
-            clientRequest.setDocumentNumber(blank);
+            clientRequest = clientRequest.toBuilder().documentNumber(blank).build();
             when(clientRepository.save(any(Client.class))).thenAnswer(i -> i.getArgument(0));
 
             clientService.create(clientRequest);
@@ -172,7 +173,7 @@ class ClientServiceTest {
         @ValueSource(strings = { "", "   " })
         @DisplayName("deve gravar CPF em branco como nulo ao atualizar")
         void shouldSaveBlankDocumentAsNullOnUpdate(String blank) {
-            clientRequest.setDocumentNumber(blank);
+            clientRequest = clientRequest.toBuilder().documentNumber(blank).build();
             when(clientRepository.findById(1L)).thenReturn(Optional.of(client));
             when(clientRepository.save(any(Client.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -189,7 +190,7 @@ class ClientServiceTest {
             when(clientRepository.findById(1L)).thenReturn(Optional.of(client));
             when(clientRepository.save(any(Client.class))).thenReturn(client);
 
-            clientRequest.setName("João da Silva Atualizado");
+            clientRequest = clientRequest.toBuilder().name("João da Silva Atualizado").build();
             ClientResponse result = clientService.update(1L, clientRequest);
 
             assertThat(result).isNotNull();
@@ -219,7 +220,7 @@ class ClientServiceTest {
 
             ClientResponse result = clientService.toggleStatus(1L);
 
-            assertThat(result.getActive()).isFalse();
+            assertThat(result.active()).isFalse();
         }
 
         @Test
@@ -231,7 +232,7 @@ class ClientServiceTest {
 
             ClientResponse result = clientService.toggleStatus(1L);
 
-            assertThat(result.getActive()).isTrue();
+            assertThat(result.active()).isTrue();
         }
     }
 }

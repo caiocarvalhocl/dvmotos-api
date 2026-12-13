@@ -2,35 +2,33 @@ package com.dvmotos.dto.response;
 
 import com.dvmotos.entity.ServiceOrder;
 import com.dvmotos.entity.ServiceOrderStatus;
-import lombok.Builder;
-import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.Builder;
 
-@Data
 @Builder
-public class ServiceOrderResponse {
-    private Long id;
-    private Long clientId;
-    private String clientName;
-    private Long vehicleId;
-    private String vehiclePlate;
-    private String vehicleModel;
-    private Long userId;
-    private String userName;
-    private ServiceOrderStatus status;
-    private Integer entryMileage;
-    private BigDecimal servicesAmount;
-    private BigDecimal partsAmount;
-    private BigDecimal discountAmount;
-    private BigDecimal totalAmount;
-    private String notes;
-    private LocalDateTime createdAt;
-    private LocalDateTime completedAt;
-    private List<ServiceOrderItemResponse> items;
+public record ServiceOrderResponse(
+        Long id,
+        Long clientId,
+        String clientName,
+        Long vehicleId,
+        String vehiclePlate,
+        String vehicleModel,
+        Long userId,
+        String userName,
+        ServiceOrderStatus status,
+        Integer entryMileage,
+        BigDecimal servicesAmount,
+        BigDecimal partsAmount,
+        BigDecimal discountAmount,
+        BigDecimal totalAmount,
+        String notes,
+        LocalDateTime createdAt,
+        LocalDateTime completedAt,
+        List<ServiceOrderItemResponse> items) {
 
     public static ServiceOrderResponse fromEntity(ServiceOrder so) {
         return ServiceOrderResponse.builder()

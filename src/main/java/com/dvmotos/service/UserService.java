@@ -28,13 +28,13 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
 
-        if (!user.getEmail().equalsIgnoreCase(request.getEmail()) &&
-                userRepository.existsByEmail(request.getEmail())) {
+        if (!user.getEmail().equalsIgnoreCase(request.email()) &&
+                userRepository.existsByEmail(request.email())) {
             throw new BusinessException("E-mail já cadastrado para outro usuário");
         }
 
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
+        user.setName(request.name());
+        user.setEmail(request.email());
 
         return UserResponse.fromEntity(userRepository.save(user));
     }
@@ -84,17 +84,17 @@ public class UserService {
 
     @Transactional
     public UserResponse create(UserRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmail(request.email())) {
             throw new BusinessException("E-mail já cadastrado");
         }
-        if (request.getPassword() == null || request.getPassword().isBlank()) {
+        if (request.password() == null || request.password().isBlank()) {
             throw new BusinessException("A senha é obrigatória");
         }
         User user = User.builder()
-                .name(request.getName())
-                .email(request.getEmail())
-                .passwordHash(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole() != null ? request.getRole() : Role.OPERADOR)
+                .name(request.name())
+                .email(request.email())
+                .passwordHash(passwordEncoder.encode(request.password()))
+                .role(request.role() != null ? request.role() : Role.OPERADOR)
                 .active(true).build();
         return UserResponse.fromEntity(userRepository.save(user));
     }
@@ -103,13 +103,13 @@ public class UserService {
     public UserResponse update(Long id, UserUpdateRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
-        if (!user.getEmail().equalsIgnoreCase(request.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
+        if (!user.getEmail().equalsIgnoreCase(request.email()) && userRepository.existsByEmail(request.email())) {
             throw new BusinessException("E-mail já cadastrado para outro usuário");
         }
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
-        if (request.getRole() != null)
-            user.setRole(request.getRole());
+        user.setName(request.name());
+        user.setEmail(request.email());
+        if (request.role() != null)
+            user.setRole(request.role());
         return UserResponse.fromEntity(userRepository.save(user));
     }
 

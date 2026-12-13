@@ -32,11 +32,12 @@ class VehicleRequestValidationTest {
   }
 
   private VehicleRequest requestWithPlate(String licensePlate) {
-    VehicleRequest request = new VehicleRequest();
-    request.setClientId(1L);
-    request.setLicensePlate(licensePlate);
-    request.setBrand("Honda");
-    request.setModel("CG 160");
+    VehicleRequest request = VehicleRequest.builder()
+            .clientId(1L)
+            .licensePlate(licensePlate)
+            .brand("Honda")
+            .model("CG 160")
+            .build();
     return request;
   }
 

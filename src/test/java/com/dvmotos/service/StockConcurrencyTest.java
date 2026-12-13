@@ -149,7 +149,7 @@ class StockConcurrencyTest {
     @DisplayName("apenas um cancelamento simultâneo de OS é permitido")
     void concurrentCancellationsShouldRefundOnce() throws Exception {
         Product product = createProduct(100);
-        Long orderId = serviceOrderService.create(orderWithOnePart(product.getId()), user).getId();
+        Long orderId = serviceOrderService.create(orderWithOnePart(product.getId()), user).id();
 
         List<Throwable> failures = runConcurrently(6,
                 () -> serviceOrderService.changeStatus(orderId, ServiceOrderStatus.CANCELLED, user));
@@ -166,8 +166,8 @@ class StockConcurrencyTest {
         Product product = createProduct(100);
 
         ServiceOrderResponse orderResponse = serviceOrderService.create(orderWithOnePart(product.getId()), user);
-        Long orderId = orderResponse.getId();
-        Long itemId = orderResponse.getItems().get(0).getId();
+        Long orderId = orderResponse.id();
+        Long itemId = orderResponse.items().get(0).id();
 
         List<Throwable> failures = runConcurrently(6,
                 () -> serviceOrderService.removeItem(orderId, itemId, user));
@@ -184,7 +184,7 @@ class StockConcurrencyTest {
         Product product = createProduct(100);
 
         ServiceOrderResponse orderResponse = serviceOrderService.create(orderWithOnePart(product.getId()), user);
-        Long orderId = orderResponse.getId();
+        Long orderId = orderResponse.id();
 
         serviceOrderService.changeStatus(orderId, ServiceOrderStatus.IN_PROGRESS, user);
 
@@ -200,11 +200,11 @@ class StockConcurrencyTest {
         assertEquals(5, failures.size(), failures.toString());
         failures.forEach(failure -> assertInstanceOf(BusinessException.class, failure));
         if (currentStock(product) == 99) {
-            assertEquals(ServiceOrderStatus.COMPLETED, serviceOrderService.findById(orderId).getStatus());
+            assertEquals(ServiceOrderStatus.COMPLETED, serviceOrderService.findById(orderId).status());
             assertEquals(1, stockMovementRepository.count());
         } else {
             assertEquals(100, currentStock(product));
-            assertEquals(ServiceOrderStatus.CANCELLED, serviceOrderService.findById(orderId).getStatus());
+            assertEquals(ServiceOrderStatus.CANCELLED, serviceOrderService.findById(orderId).status());
             assertEquals(2, stockMovementRepository.count());
         }
     }
@@ -253,25 +253,28 @@ class StockConcurrencyTest {
     }
 
     private StockMovementRequest movement(MovementType type, int quantity) {
-        StockMovementRequest request = new StockMovementRequest();
-        request.setType(type);
-        request.setQuantity(quantity);
-        request.setReason("Teste de concorrência");
+        StockMovementRequest request = StockMovementRequest.builder()
+                .type(type)
+                .quantity(quantity)
+                .reason("Teste de concorrência")
+                .build();
         return request;
     }
 
     private ServiceOrderRequest orderWithOnePart(Long productId) {
-        ServiceOrderItemRequest item = new ServiceOrderItemRequest();
-        item.setType(ServiceOrderItemType.PART);
-        item.setProductId(productId);
-        item.setDescription("Óleo 10W40");
-        item.setQuantity(1);
-        item.setUnitPrice(new BigDecimal("45.00"));
+        ServiceOrderItemRequest item = ServiceOrderItemRequest.builder()
+                .type(ServiceOrderItemType.PART)
+                .productId(productId)
+                .description("Óleo 10W40")
+                .quantity(1)
+                .unitPrice(new BigDecimal("45.00"))
+                .build();
 
-        ServiceOrderRequest request = new ServiceOrderRequest();
-        request.setClientId(client.getId());
-        request.setVehicleId(vehicle.getId());
-        request.setItems(List.of(item));
+        ServiceOrderRequest request = ServiceOrderRequest.builder()
+                .clientId(client.getId())
+                .vehicleId(vehicle.getId())
+                .items(List.of(item))
+                .build();
         return request;
     }
 
