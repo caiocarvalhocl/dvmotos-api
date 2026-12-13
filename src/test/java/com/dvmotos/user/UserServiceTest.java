@@ -139,17 +139,6 @@ class UserServiceTest {
 
             verify(userRepository, never()).save(any());
         }
-
-        @Test
-        @DisplayName("deve lançar exceção quando nova senha muito curta")
-        void shouldThrowExceptionWhenNewPasswordTooShort() {
-            when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-            when(passwordEncoder.matches("senhaAtual", "hashedPassword")).thenReturn(true);
-
-            assertThatThrownBy(() -> userService.changeMyPassword(1L, "senhaAtual", "123"))
-                    .isInstanceOf(BusinessException.class)
-                    .hasMessageContaining("no mínimo 6 caracteres");
-        }
     }
 
     @Nested

@@ -9,14 +9,14 @@ import java.util.Locale;
 
 @Builder(toBuilder = true)
 public record ClientRequest(
-        @NotBlank(message = "Name is required") @Size(max = 150, message = "Name must have at most 150 characters") String name,
-        @Size(max = 18) String documentNumber,
-        @Size(max = 20) String phone,
-        @Email(message = "Invalid email") @Size(max = 150) String email,
-        @Size(max = 255) String address,
-        @Size(max = 100) String city,
-        @Size(max = 2) String state,
-        @Size(max = 10) String zipCode,
+        @NotBlank(message = "Nome é obrigatório") @Size(max = 150, message = "Nome deve ter no máximo 150 caracteres") String name,
+        @Size(max = 18, message = "Documento deve ter no máximo 18 caracteres") String documentNumber,
+        @Size(max = 20, message = "Telefone deve ter no máximo 20 caracteres") String phone,
+        @Email(message = "E-mail inválido") @Size(max = 150, message = "E-mail deve ter no máximo 150 caracteres") String email,
+        @Size(max = 255, message = "Endereço deve ter no máximo 255 caracteres") String address,
+        @Size(max = 100, message = "Cidade deve ter no máximo 100 caracteres") String city,
+        @Size(max = 2, message = "Estado deve ter no máximo 2 caracteres") String state,
+        @Size(max = 10, message = "CEP deve ter no máximo 10 caracteres") String zipCode,
         String notes) {
 
     public ClientRequest {

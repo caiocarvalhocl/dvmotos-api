@@ -42,13 +42,13 @@ public class ProductService {
     @Transactional(readOnly = true)
     public ProductResponse findById(Long id) {
         return ProductResponse.fromEntity(productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product", id)));
+                .orElseThrow(() -> new ResourceNotFoundException("Produto", id)));
     }
 
     @Transactional(readOnly = true)
     public ProductResponse findByBarcode(String barcode) {
         return ProductResponse.fromEntity(productRepository.findByBarcode(barcode)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found with barcode: " + barcode)));
+                .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com o código de barras: " + barcode)));
     }
 
     @Transactional(readOnly = true)
@@ -73,7 +73,7 @@ public class ProductService {
         Category category = null;
         if (request.categoryId() != null) {
             category = categoryRepository.findById(request.categoryId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Category", request.categoryId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + request.categoryId()));
         }
 
         Product product = Product.builder()
@@ -94,7 +94,7 @@ public class ProductService {
     @Transactional
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Produto", id));
 
         if (request.barcode() != null && !request.barcode().isBlank()
                 && !productRepository.findByBarcodeAndIdNot(request.barcode(), id).isEmpty()) {
@@ -104,7 +104,7 @@ public class ProductService {
         Category category = null;
         if (request.categoryId() != null) {
             category = categoryRepository.findById(request.categoryId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Category", request.categoryId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + request.categoryId()));
         }
 
         product.setName(request.name());
@@ -123,7 +123,7 @@ public class ProductService {
     @Transactional
     public void delete(Long id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Produto", id));
         product.setActive(false);
         productRepository.save(product);
     }
@@ -131,7 +131,7 @@ public class ProductService {
     @Transactional
     public ProductResponse toggleStatus(Long id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Produto", id));
         product.setActive(!product.getActive());
         return ProductResponse.fromEntity(productRepository.save(product));
     }
@@ -151,7 +151,7 @@ public class ProductService {
         }
 
         Product product = productRepository.findByIdWithLock(productId)
-                .orElseThrow(() -> new ResourceNotFoundException("Product", productId));
+                .orElseThrow(() -> new ResourceNotFoundException("Produto", productId));
 
         int previousQty = product.getStockQuantity();
         int newQty;

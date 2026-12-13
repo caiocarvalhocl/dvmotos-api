@@ -35,7 +35,7 @@ public class ClientService {
     @Transactional(readOnly = true)
     public ClientResponse findById(Long id) {
         return ClientResponse.fromEntity(clientRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Client", id)));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente", id)));
     }
 
     @Transactional
@@ -55,7 +55,7 @@ public class ClientService {
 
     @Transactional
     public ClientResponse update(Long id, ClientRequest request) {
-        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Client", id));
+        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente", id));
         if (request.documentNumber() != null && !request.documentNumber().isBlank()
                 && !request.documentNumber().equals(client.getDocumentNumber())) {
             if (clientRepository.existsByDocumentNumber(request.documentNumber())) {
@@ -76,21 +76,21 @@ public class ClientService {
 
     @Transactional
     public void delete(Long id) {
-        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Client", id));
+        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente", id));
         client.setActive(false);
         clientRepository.save(client);
     }
 
     @Transactional
     public ClientResponse activate(Long id) {
-        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Client", id));
+        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente", id));
         client.setActive(true);
         return ClientResponse.fromEntity(clientRepository.save(client));
     }
 
     @Transactional
     public ClientResponse toggleStatus(Long id) {
-        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Client", id));
+        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente", id));
         client.setActive(!client.getActive());
         return ClientResponse.fromEntity(clientRepository.save(client));
     }

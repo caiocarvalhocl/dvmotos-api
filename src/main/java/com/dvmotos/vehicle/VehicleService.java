@@ -41,7 +41,7 @@ public class VehicleService {
     @Transactional(readOnly = true)
     public VehicleResponse findById(Long id) {
         return VehicleResponse.fromEntity(vehicleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", id)));
+                .orElseThrow(() -> new ResourceNotFoundException("Veículo", id)));
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +61,7 @@ public class VehicleService {
     @Transactional
     public VehicleResponse create(VehicleRequest request) {
         Client client = clientRepository.findById(request.clientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente", request.clientId()));
 
         String plate = request.licensePlate().toUpperCase().replace("-", "");
         if (vehicleRepository.existsByLicensePlate(plate)) {
@@ -82,9 +82,9 @@ public class VehicleService {
     @Transactional
     public VehicleResponse update(Long id, VehicleRequest request) {
         Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Veículo", id));
         Client client = clientRepository.findById(request.clientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente", request.clientId()));
         String plate = request.licensePlate().toUpperCase().replace("-", "");
         if (!plate.equals(vehicle.getLicensePlate()) && vehicleRepository.existsByLicensePlate(plate)) {
             throw new BusinessException("Um veículo com esta placa já existe");
@@ -110,7 +110,7 @@ public class VehicleService {
     @Transactional
     public void delete(Long id) {
         Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Veículo", id));
         vehicle.setActive(false);
         vehicleRepository.save(vehicle);
     }
@@ -118,7 +118,7 @@ public class VehicleService {
     @Transactional
     public VehicleResponse toggleStatus(Long id) {
         Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Veículo", id));
         vehicle.setActive(!vehicle.getActive());
         return VehicleResponse.fromEntity(vehicleRepository.save(vehicle));
     }

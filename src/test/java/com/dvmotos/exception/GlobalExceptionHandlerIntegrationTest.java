@@ -1,16 +1,24 @@
 package com.dvmotos.exception;
 
 import com.dvmotos.auth.JwtService;
+import com.dvmotos.client.Client;
+import com.dvmotos.client.ClientRepository;
 import com.dvmotos.product.ProductService;
+import com.dvmotos.serviceorder.ServiceOrder;
+import com.dvmotos.serviceorder.ServiceOrderRepository;
+import com.dvmotos.serviceorder.ServiceOrderStatus;
 import com.dvmotos.user.Role;
 import com.dvmotos.user.User;
 import com.dvmotos.user.UserRepository;
+import com.dvmotos.vehicle.Vehicle;
+import com.dvmotos.vehicle.VehicleRepository;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,6 +33,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 
@@ -44,6 +53,15 @@ class GlobalExceptionHandlerIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ClientRepository clientRepository;
+
+    @Autowired
+    private VehicleRepository vehicleRepository;
+
+    @Autowired
+    private ServiceOrderRepository serviceOrderRepository;
 
     @Autowired
     private JwtService jwtService;
@@ -80,7 +98,7 @@ class GlobalExceptionHandlerIntegrationTest {
     @DisplayName("POST /auth/refresh - deve retornar 401 para token inválido")
     void shouldReturn401ForInvalidRefreshToken(String refreshToken) throws Exception {
         expectError(post("/auth/refresh").param("refreshToken", refreshToken), 401,
-                "Refresh token inválido ou expirado");
+                "Token de renovação inválido ou expirado");
     }
 
     @Test
@@ -94,7 +112,7 @@ class GlobalExceptionHandlerIntegrationTest {
                 .compact();
 
         expectError(post("/auth/refresh").param("refreshToken", expired), 401,
-                "Refresh token inválido ou expirado");
+                "Token de renovação inválido ou expirado");
     }
 
     @Test
@@ -103,7 +121,7 @@ class GlobalExceptionHandlerIntegrationTest {
         User unknown = User.builder().email("unknown@test.com").role(Role.ADMIN).build();
 
         expectError(post("/auth/refresh").param("refreshToken", jwtService.generateRefreshToken(unknown)), 401,
-                "Refresh token inválido ou expirado");
+                "Token de renovação inválido ou expirado");
     }
 
     @Test
@@ -144,7 +162,84 @@ class GlobalExceptionHandlerIntegrationTest {
         expectError(authenticated(post("/clients"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"), 400, "Campos inválidos")
-                .andExpect(jsonPath("$.errors.name").isNotEmpty());
+                .andExpect(jsonPath("$.errors.name").value("Nome é obrigatório"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            '{"newPassword":"novaSenha"}', currentPassword, A senha atual é obrigatória
+            '{"currentPassword":"secret123"}', newPassword, A nova senha é obrigatória
+            '{"currentPassword":"secret123","newPassword":"12345"}', newPassword, A nova senha deve ter no mínimo 6 caracteres
+            """)
+    void shouldValidateMyPassword(String body, String field, String message) throws Exception {
+        expectError(patchJson("/users/me/password", body), 400, "Campos inválidos")
+                .andExpect(jsonPath("$.errors." + field).value(message));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "{}, A senha é obrigatória",
+            "{\"password\":\"12345\"}, A senha deve ter no mínimo 6 caracteres"
+    })
+    void shouldValidateAdminPasswordChange(String body, String message) throws Exception {
+        expectError(patchJson("/users/" + admin.getId() + "/password", body), 400, "Campos inválidos")
+                .andExpect(jsonPath("$.errors.password").value(message));
+    }
+
+    @Test
+    void shouldChangeMyPassword() throws Exception {
+        mockMvc.perform(patchJson("/users/me/password",
+                "{\"currentPassword\":\"secret123\",\"newPassword\":\"novaSenha\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Senha alterada com sucesso"));
+
+        assertThat(passwordEncoder.matches("novaSenha",
+                userRepository.findById(admin.getId()).orElseThrow().getPasswordHash())).isTrue();
+    }
+
+    @Test
+    void shouldChangePasswordAsAdmin() throws Exception {
+        mockMvc.perform(patchJson("/users/" + admin.getId() + "/password", "{\"password\":\"novaSenha\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Senha alterada com sucesso"));
+
+        assertThat(passwordEncoder.matches("novaSenha",
+                userRepository.findById(admin.getId()).orElseThrow().getPasswordHash())).isTrue();
+    }
+
+    @Test
+    void shouldRequireServiceOrderStatus() throws Exception {
+        expectError(patchJson("/service-orders/1/status", "{}"), 400, "Campos inválidos")
+                .andExpect(jsonPath("$.errors.status").value("Campo 'status' é obrigatório"));
+    }
+
+    @Test
+    void shouldListAcceptedServiceOrderStatuses() throws Exception {
+        expectError(patchJson("/service-orders/1/status", "{\"status\":\"invalido\"}"), 400,
+                "Status inválido: 'invalido'. Valores aceitos: [OPEN, IN_PROGRESS, WAITING_PARTS, COMPLETED, CANCELLED]");
+    }
+
+    @Test
+    @Transactional
+    void shouldAcceptLowercaseServiceOrderStatus() throws Exception {
+        Client client = clientRepository.save(Client.builder().name("Cliente").build());
+        Vehicle vehicle = vehicleRepository.save(Vehicle.builder()
+                .client(client).brand("Honda").model("CG").licensePlate("ABC1234").build());
+        ServiceOrder order = serviceOrderRepository.save(ServiceOrder.builder()
+                .client(client).vehicle(vehicle).user(admin).build());
+
+        mockMvc.perform(patchJson("/service-orders/" + order.getId() + "/status",
+                "{\"status\":\"in_progress\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+
+        assertThat(order.getStatus()).isEqualTo(ServiceOrderStatus.IN_PROGRESS);
+    }
+
+    @Test
+    void shouldTranslateMissingResource() throws Exception {
+        long id = Long.MAX_VALUE;
+        expectError(authenticated(get("/clients/" + id)), 404, "Cliente não encontrado com id: " + id);
     }
 
     @Test
@@ -177,6 +272,10 @@ class GlobalExceptionHandlerIntegrationTest {
                 "Ocorreu um erro inesperado. Tente novamente mais tarde.");
 
         assertThat(output).contains("java.lang.IllegalStateException: detalhe interno", "\tat ");
+    }
+
+    private MockHttpServletRequestBuilder patchJson(String url, String body) {
+        return authenticated(patch(url)).contentType(MediaType.APPLICATION_JSON).content(body);
     }
 
     private MockHttpServletRequestBuilder authenticated(MockHttpServletRequestBuilder request) {

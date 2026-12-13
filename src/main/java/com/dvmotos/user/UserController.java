@@ -41,9 +41,9 @@ public class UserController {
     @Operation(summary = "Change current user password")
     public ResponseEntity<Map<String, String>> changeMyPassword(
             @AuthenticationPrincipal User currentUser,
-            @RequestBody Map<String, String> request) {
-        userService.changeMyPassword(currentUser.getId(), request.get("currentPassword"), request.get("newPassword"));
-        return ResponseEntity.ok(Map.of("message", "Password changed successfully"));
+            @Valid @RequestBody ChangeMyPasswordRequest request) {
+        userService.changeMyPassword(currentUser.getId(), request.currentPassword(), request.newPassword());
+        return ResponseEntity.ok(Map.of("message", "Senha alterada com sucesso"));
     }
 
     // ============ ADMIN ENDPOINTS ============
@@ -106,8 +106,8 @@ public class UserController {
     @Operation(summary = "Change user password (admin)")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, String>> changePassword(@PathVariable Long id,
-            @RequestBody Map<String, String> request) {
-        userService.changePassword(id, request.get("password"));
-        return ResponseEntity.ok(Map.of("message", "Password changed successfully"));
+            @Valid @RequestBody ChangePasswordRequest request) {
+        userService.changePassword(id, request.password());
+        return ResponseEntity.ok(Map.of("message", "Senha alterada com sucesso"));
     }
 }

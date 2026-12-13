@@ -9,13 +9,13 @@ import lombok.Builder;
 
 @Builder(toBuilder = true)
 public record VehicleRequest(
-        @NotNull(message = "Client is required") Long clientId,
-        @NotBlank(message = "License plate is required") @Size(max = 10) @Pattern(regexp = "^(?:[A-Z]{3}-?\\d{4}|[A-Z]{3}\\d[A-Z]\\d{2})$", flags = Pattern.Flag.CASE_INSENSITIVE, message = "Invalid license plate format. Use ABC-1234 or ABC1D23") String licensePlate,
-        @NotBlank(message = "Brand is required") @Size(max = 50) String brand,
-        @NotBlank(message = "Model is required") @Size(max = 50) String model,
-        @Size(max = 4) String year,
-        @Size(max = 30) String color,
-        @Size(max = 30) String chassisNumber,
+        @NotNull(message = "Cliente é obrigatório") Long clientId,
+        @NotBlank(message = "Placa é obrigatória") @Size(max = 10, message = "Placa deve ter no máximo 10 caracteres") @Pattern(regexp = "^(?:[A-Z]{3}-?\\d{4}|[A-Z]{3}\\d[A-Z]\\d{2})$", flags = Pattern.Flag.CASE_INSENSITIVE, message = "Formato de placa inválido. Use ABC-1234 ou ABC1D23") String licensePlate,
+        @NotBlank(message = "Marca é obrigatória") @Size(max = 50, message = "Marca deve ter no máximo 50 caracteres") String brand,
+        @NotBlank(message = "Modelo é obrigatório") @Size(max = 50, message = "Modelo deve ter no máximo 50 caracteres") String model,
+        @Size(max = 4, message = "Ano deve ter no máximo 4 caracteres") String year,
+        @Size(max = 30, message = "Cor deve ter no máximo 30 caracteres") String color,
+        @Size(max = 30, message = "Número do chassi deve ter no máximo 30 caracteres") String chassisNumber,
         @PositiveOrZero(message = "A quilometragem não pode ser negativa") Integer currentMileage,
         String notes) {
 
