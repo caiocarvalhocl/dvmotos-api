@@ -52,7 +52,7 @@ Stock is set when the product is created. Updating the product does not change i
 | ------------ | ------------------------------------------------ |
 | `IN`         | adds the quantity                                |
 | `OUT`        | subtracts the quantity, never below zero         |
-| `ADJUSTMENT` | replaces the stock with the quantity (minimum 1) |
+| `ADJUSTMENT` | replaces the stock with the quantity (minimum 0) |
 
 Each movement keeps the previous and new quantities, the user and a reason. Movements created by a service order mention its number in the reason.
 
