@@ -3,6 +3,7 @@ package com.dvmotos.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
 
@@ -15,7 +16,7 @@ public record VehicleRequest(
         @Size(max = 4) String year,
         @Size(max = 30) String color,
         @Size(max = 30) String chassisNumber,
-        Integer currentMileage,
+        @PositiveOrZero(message = "A quilometragem não pode ser negativa") Integer currentMileage,
         String notes) {
 
     public VehicleRequest {

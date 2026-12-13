@@ -12,7 +12,7 @@ import lombok.Builder;
 public record ServiceOrderRequest(
         @NotNull(message = "Cliente é obrigatório") Long clientId,
         @NotNull(message = "Veículo é obrigatório") Long vehicleId,
-        Integer entryMileage,
+        @PositiveOrZero(message = "A quilometragem não pode ser negativa") Integer entryMileage,
         @Size(max = 2000, message = "Observações devem ter no máximo 2000 caracteres") String notes,
         @DecimalMin(value = "0.00", message = "Desconto deve ser positivo") BigDecimal discountAmount,
         @Valid List<ServiceOrderItemRequest> items) {

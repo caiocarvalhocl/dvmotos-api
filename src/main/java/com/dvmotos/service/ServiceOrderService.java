@@ -75,16 +75,12 @@ public class ServiceOrderService {
         Client client = clientRepository.findById(request.clientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
 
-        if (!client.getActive()) {
-            throw new BusinessException("Não é possível abrir uma OS para um cliente inativo");
-        }
+        if (!client.getActive()) throw new BusinessException("Não é possível abrir uma OS para um cliente inativo");
 
         Vehicle vehicle = vehicleRepository.findById(request.vehicleId())
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", request.vehicleId()));
 
-        if (!vehicle.getActive()) {
-            throw new BusinessException("Não é possível abrir uma OS para um veículo inativo");
-        }
+        if (!vehicle.getActive()) throw new BusinessException("Não é possível abrir uma OS para um veículo inativo");
 
         if (!vehicle.getClient().getId().equals(client.getId())) {
             throw new BusinessException("O veículo não pertence ao cliente selecionado");
@@ -122,8 +118,16 @@ public class ServiceOrderService {
         Client client = clientRepository.findById(request.clientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
 
+        if (!order.getClient().getId().equals(client.getId()) && !client.getActive()) {
+            throw new BusinessException("Cliente inativo");
+        }
+
         Vehicle vehicle = vehicleRepository.findById(request.vehicleId())
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle", request.vehicleId()));
+
+        if (!order.getVehicle().getId().equals(vehicle.getId()) && !vehicle.getActive()) {
+            throw new BusinessException("Veículo inativo");
+        }
 
         if (!vehicle.getClient().getId().equals(client.getId())) {
             throw new BusinessException("O veículo não pertence ao cliente selecionado");
@@ -240,6 +244,9 @@ public class ServiceOrderService {
         if (req.type() == ServiceOrderItemType.PART && req.productId() != null) {
             Product product = productRepository.findByIdWithLock(req.productId())
                     .orElseThrow(() -> new ResourceNotFoundException("Product", req.productId()));
+
+            if (!product.getActive()) throw new BusinessException("Produto inativo");
+
             item.setProduct(product);
 
             doStockMovement(product, req.quantity(), MovementType.OUT,
