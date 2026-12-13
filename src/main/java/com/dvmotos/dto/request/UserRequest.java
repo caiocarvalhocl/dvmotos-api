@@ -1,5 +1,7 @@
 package com.dvmotos.dto.request;
 
+import java.util.Locale;
+
 import com.dvmotos.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -20,4 +22,8 @@ public class UserRequest {
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
     private Role role;
+
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.toLowerCase(Locale.ROOT).trim();
+    }
 }

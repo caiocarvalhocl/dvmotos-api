@@ -5,6 +5,9 @@ import com.dvmotos.entity.User;
 import com.dvmotos.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import java.util.Locale;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +28,8 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        adminEmail = adminEmail.trim().toLowerCase(Locale.ROOT);
+
         if (userRepository.findByEmail(adminEmail).isPresent()) {
             log.info("Admin user already exists, skipping initialization");
             return;

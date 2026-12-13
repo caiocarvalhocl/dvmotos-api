@@ -34,7 +34,7 @@ public class UserService {
         }
 
         user.setName(request.getName());
-        user.setEmail(request.getEmail().toLowerCase().trim());
+        user.setEmail(request.getEmail());
 
         return UserResponse.fromEntity(userRepository.save(user));
     }
@@ -92,7 +92,7 @@ public class UserService {
         }
         User user = User.builder()
                 .name(request.getName())
-                .email(request.getEmail().toLowerCase().trim())
+                .email(request.getEmail())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .role(request.getRole() != null ? request.getRole() : Role.OPERADOR)
                 .active(true).build();
@@ -101,12 +101,13 @@ public class UserService {
 
     @Transactional
     public UserResponse update(Long id, UserUpdateRequest request) {
-        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
         if (!user.getEmail().equalsIgnoreCase(request.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
             throw new BusinessException("E-mail já cadastrado para outro usuário");
         }
         user.setName(request.getName());
-        user.setEmail(request.getEmail().toLowerCase().trim());
+        user.setEmail(request.getEmail());
         if (request.getRole() != null)
             user.setRole(request.getRole());
         return UserResponse.fromEntity(userRepository.save(user));
@@ -115,14 +116,16 @@ public class UserService {
     @Transactional
     public void delete(Long id, Long currentUserId) {
         ensureNotSelf(id, currentUserId);
-        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
         user.setActive(false);
         userRepository.save(user);
     }
 
     @Transactional
     public UserResponse activate(Long id) {
-        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
         user.setActive(true);
         return UserResponse.fromEntity(userRepository.save(user));
     }
@@ -130,14 +133,16 @@ public class UserService {
     @Transactional
     public UserResponse toggleStatus(Long id, Long currentUserId) {
         ensureNotSelf(id, currentUserId);
-        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
         user.setActive(!user.getActive());
         return UserResponse.fromEntity(userRepository.save(user));
     }
 
     @Transactional
     public void changePassword(Long id, String newPassword) {
-        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
         if (newPassword == null || newPassword.length() < 6) {
             throw new BusinessException("A senha deve ter no mínimo 6 caracteres");
         }

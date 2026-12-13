@@ -1,5 +1,7 @@
 package com.dvmotos.dto.request;
 
+import java.util.Locale;
+
 import com.dvmotos.entity.Role;
 
 import jakarta.validation.constraints.Email;
@@ -17,4 +19,8 @@ public class UserUpdateRequest {
     @Email
     private String email;
     private Role role;
+
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.toLowerCase(Locale.ROOT).trim();
+    }
 }
