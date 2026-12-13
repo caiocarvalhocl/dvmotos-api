@@ -40,7 +40,7 @@ The base path is `/api`. The full reference is in Swagger UI, at `http://localho
 
 `POST /auth/login` returns an access token, valid for 24 hours, and a refresh token, valid for 7 days. Send the access token as `Authorization: Bearer <token>`. To renew it, call `POST /auth/refresh?refreshToken=<token>`.
 
-Errors come as JSON with `timestamp`, `status`, `error` and `message`; validation errors add an `errors` map by field. Broken business rules and invalid fields return 400, wrong credentials 401, a request without a token 403 and a missing record 404. Messages are mostly in Portuguese.
+Errors come as JSON with `timestamp`, `status`, `error` and `message`; validation errors add an `errors` map by field. Broken business rules and invalid fields return 400, wrong credentials 401, a request without a token or with an invalid refresh token 401, an action the role does not allow 403 and a missing record 404. Messages are in Portuguese.
 
 ## Stack
 
