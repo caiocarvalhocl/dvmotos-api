@@ -10,11 +10,8 @@ import lombok.Builder;
 
 @Builder(toBuilder = true)
 public record UserUpdateRequest(
-        @NotBlank
-        String name,
-        @NotBlank
-        @Email
-        String email,
+        @NotBlank String name,
+        @NotBlank @Email String email,
         Role role) {
 
     public UserUpdateRequest {
