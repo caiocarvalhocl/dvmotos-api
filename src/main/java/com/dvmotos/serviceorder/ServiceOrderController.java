@@ -16,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.Map;
 
 @RestController
@@ -95,20 +97,15 @@ public class ServiceOrderController {
     @PatchMapping("/{id}/status")
     public ResponseEntity<ServiceOrderResponse> changeStatus(
             @PathVariable Long id,
-            @RequestBody Map<String, String> body,
+            @Valid @RequestBody ServiceOrderStatusRequest request,
             @AuthenticationPrincipal User currentUser) {
-
-        String statusStr = body.get("status");
-        if (statusStr == null || statusStr.isBlank()) {
-            throw new BusinessException("Campo 'status' é obrigatório");
-        }
 
         ServiceOrderStatus newStatus;
         try {
-            newStatus = ServiceOrderStatus.valueOf(statusStr.toUpperCase());
+            newStatus = ServiceOrderStatus.valueOf(request.status().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new BusinessException("Status inválido: '" + statusStr + "'. Valores aceitos: "
-                    + java.util.Arrays.toString(ServiceOrderStatus.values()));
+            throw new BusinessException("Status inválido: '" + request.status() + "'. Valores aceitos: "
+                    + Arrays.toString(ServiceOrderStatus.values()));
         }
 
         return ResponseEntity.ok(serviceOrderService.changeStatus(id, newStatus, currentUser));

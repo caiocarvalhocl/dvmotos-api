@@ -43,7 +43,7 @@ public class CategoryService {
     @Transactional(readOnly = true)
     public CategoryResponse findById(Long id) {
         return CategoryResponse.fromEntity(categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category", id)));
+                .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + id)));
     }
 
     @Transactional
@@ -61,7 +61,7 @@ public class CategoryService {
     @Transactional
     public CategoryResponse update(Long id, CategoryRequest request) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + id));
 
         if (!categoryRepository.findByNameIgnoreCaseAndIdNot(request.name(), id).isEmpty()) {
             throw new BusinessException("Já existe uma categoria com este nome");
@@ -75,7 +75,7 @@ public class CategoryService {
     @Transactional
     public void delete(Long id) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + id));
         category.setActive(false);
         categoryRepository.save(category);
     }
@@ -83,7 +83,7 @@ public class CategoryService {
     @Transactional
     public CategoryResponse toggleStatus(Long id) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + id));
         category.setActive(!category.getActive());
         return CategoryResponse.fromEntity(categoryRepository.save(category));
     }

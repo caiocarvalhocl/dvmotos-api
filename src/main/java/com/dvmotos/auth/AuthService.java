@@ -36,10 +36,10 @@ public class AuthService {
         try {
             email = jwtService.extractUsername(refreshToken);
         } catch (JwtException | IllegalArgumentException e) {
-            throw new InvalidTokenException("Refresh token inválido ou expirado");
+            throw new InvalidTokenException("Token de renovação inválido ou expirado");
         }
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new InvalidTokenException("Refresh token inválido ou expirado"));
+                .orElseThrow(() -> new InvalidTokenException("Token de renovação inválido ou expirado"));
 
         if (!user.isEnabled()) {
             throw new BusinessException("Usuário inativo. Contate o administrador.");
@@ -51,6 +51,6 @@ public class AuthService {
                     .token(newToken).refreshToken(refreshToken).type("Bearer")
                     .expiresIn(jwtService.getJwtExpiration()).user(UserResponse.fromEntity(user)).build();
         }
-        throw new BusinessException("Refresh token inválido ou expirado");
+        throw new BusinessException("Token de renovação inválido ou expirado");
     }
 }

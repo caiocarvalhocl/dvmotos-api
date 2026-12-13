@@ -46,10 +46,6 @@ public class UserService {
             throw new BusinessException("Senha atual incorreta");
         }
 
-        if (newPassword == null || newPassword.length() < 6) {
-            throw new BusinessException("A nova senha deve ter no mínimo 6 caracteres");
-        }
-
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
     }
@@ -148,9 +144,6 @@ public class UserService {
     public void changePassword(Long id, String newPassword) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
-        if (newPassword == null || newPassword.length() < 6) {
-            throw new BusinessException("A senha deve ter no mínimo 6 caracteres");
-        }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
     }

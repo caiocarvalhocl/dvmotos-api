@@ -143,7 +143,7 @@ public class ServiceOrderService {
         ServiceOrderItem item = order.getItems().stream()
                 .filter(i -> i.getId().equals(itemId))
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("ServiceOrderItem", itemId));
+                .orElseThrow(() -> new ResourceNotFoundException("Item da ordem de serviço", itemId));
 
         restoreItemStock(order, item, "Estorno - Item removido da OS #" + osId, currentUser);
 
@@ -189,7 +189,7 @@ public class ServiceOrderService {
 
     private Client getClientForCreation(Long clientId) {
         Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new ResourceNotFoundException("Client", clientId));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente", clientId));
 
         if (!client.getActive()) throw new BusinessException("Não é possível abrir uma OS para um cliente inativo");
 
@@ -198,7 +198,7 @@ public class ServiceOrderService {
 
     private Vehicle getVehicleForCreation(Long vehicleId) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", vehicleId));
+                .orElseThrow(() -> new ResourceNotFoundException("Veículo", vehicleId));
 
         if (!vehicle.getActive()) throw new BusinessException("Não é possível abrir uma OS para um veículo inativo");
 
@@ -207,7 +207,7 @@ public class ServiceOrderService {
 
     private Client getClientForUpdate(Long clientId, ServiceOrder order) {
         Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new ResourceNotFoundException("Client", clientId));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente", clientId));
 
         if (!order.getClient().getId().equals(client.getId()) && !client.getActive()) {
             throw new BusinessException("Cliente inativo");
@@ -218,7 +218,7 @@ public class ServiceOrderService {
 
     private Vehicle getVehicleForUpdate(Long vehicleId, ServiceOrder order) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle", vehicleId));
+                .orElseThrow(() -> new ResourceNotFoundException("Veículo", vehicleId));
 
         if (!order.getVehicle().getId().equals(vehicle.getId()) && !vehicle.getActive()) {
             throw new BusinessException("Veículo inativo");
@@ -235,12 +235,12 @@ public class ServiceOrderService {
 
     private ServiceOrder getOrderOrThrow(Long id) {
         return serviceOrderRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("ServiceOrder", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Ordem de serviço não encontrada com id: " + id));
     }
 
     private ServiceOrder getOrderForUpdate(Long id) {
         return serviceOrderRepository.findByIdWithLock(id)
-                .orElseThrow(() -> new ResourceNotFoundException("ServiceOrder", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Ordem de serviço não encontrada com id: " + id));
     }
 
     private void assertEditable(ServiceOrder order) {
@@ -262,7 +262,7 @@ public class ServiceOrderService {
         // Se for peça, vincula produto e baixa estoque
         if (req.type() == ServiceOrderItemType.PART && req.productId() != null) {
             Product product = productRepository.findByIdWithLock(req.productId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Product", req.productId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Produto", req.productId()));
 
             if (!product.getActive()) throw new BusinessException("Produto inativo");
 

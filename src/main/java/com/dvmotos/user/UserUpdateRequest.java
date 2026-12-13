@@ -9,8 +9,8 @@ import lombok.Builder;
 
 @Builder(toBuilder = true)
 public record UserUpdateRequest(
-        @NotBlank String name,
-        @NotBlank @Email String email,
+        @NotBlank(message = "Nome é obrigatório") String name,
+        @NotBlank(message = "E-mail é obrigatório") @Email(message = "E-mail inválido") String email,
         Role role) {
 
     public UserUpdateRequest {

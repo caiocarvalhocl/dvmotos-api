@@ -75,7 +75,7 @@ class VehicleRequestValidationTest {
         Set<ConstraintViolation<VehicleRequest>> violations = validator.validate(requestWithPlate("ABCD123"));
 
         assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("licensePlate")
-                && v.getMessage().equals("Invalid license plate format. Use ABC-1234 or ABC1D23"));
+                && v.getMessage().equals("Formato de placa inválido. Use ABC-1234 ou ABC1D23"));
     }
 
     @ParameterizedTest
