@@ -5,6 +5,7 @@ import com.dvmotos.client.ClientRepository;
 import com.dvmotos.exception.BusinessException;
 import com.dvmotos.exception.ResourceNotFoundException;
 import com.dvmotos.serviceorder.ServiceOrderItemRequest;
+import com.dvmotos.serviceorder.ServiceOrderItemResponse;
 import com.dvmotos.serviceorder.ServiceOrderItemType;
 import com.dvmotos.serviceorder.ServiceOrderRepository;
 import com.dvmotos.serviceorder.ServiceOrderRequest;
@@ -33,6 +34,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -125,6 +127,56 @@ class StockConcurrencyTest {
         assertTrue(failures.isEmpty(), failures.toString());
         assertEquals(80, currentStock(product));
         assertEquals(THREADS, stockMovementRepository.count());
+    }
+
+    @Test
+    @DisplayName("criações simultâneas com peças em ordem inversa preservam a ordem dos itens")
+    void concurrentServiceOrdersWithReversedParts() throws Exception {
+        Product first = createProduct(100);
+        Product second = createProduct(100);
+        AtomicInteger calls = new AtomicInteger();
+
+        List<Throwable> failures = runConcurrently(THREADS, () -> {
+            List<Long> productIds = calls.getAndIncrement() % 2 == 0
+                    ? List.of(first.getId(), second.getId())
+                    : List.of(second.getId(), first.getId());
+            ServiceOrderResponse order = serviceOrderService.create(orderWithParts(productIds), user);
+            assertEquals(productIds, order.items().stream().map(ServiceOrderItemResponse::productId).toList());
+        });
+
+        assertTrue(failures.isEmpty(), failures.toString());
+        assertEquals(100 - THREADS, currentStock(first));
+        assertEquals(100 - THREADS, currentStock(second));
+        assertEquals(2 * THREADS, stockMovementRepository.count());
+    }
+
+    @Test
+    @DisplayName("cancelamento e criação simultâneos com peças em ordem inversa movimentam o estoque")
+    void concurrentCancellationAndCreationWithReversedParts() throws Exception {
+        Product first = createProduct(100);
+        Product second = createProduct(100);
+        ServiceOrderRequest reversedOrder = orderWithParts(List.of(second.getId(), first.getId()));
+        List<Long> orderIds = Stream.generate(() -> serviceOrderService.create(reversedOrder, user).id())
+                .limit(THREADS / 2)
+                .toList();
+        ServiceOrderRequest newOrder = orderWithParts(List.of(first.getId(), second.getId()));
+        AtomicInteger calls = new AtomicInteger();
+
+        List<Throwable> failures = runConcurrently(THREADS, () -> {
+            int call = calls.getAndIncrement();
+            if (call % 2 == 0) {
+                ServiceOrderResponse cancelled = serviceOrderService.changeStatus(
+                        orderIds.get(call / 2), ServiceOrderStatus.CANCELLED, user);
+                assertEquals(ServiceOrderStatus.CANCELLED, cancelled.status());
+            } else {
+                serviceOrderService.create(newOrder, user);
+            }
+        });
+
+        assertTrue(failures.isEmpty(), failures.toString());
+        assertEquals(100 - THREADS / 2, currentStock(first));
+        assertEquals(100 - THREADS / 2, currentStock(second));
+        assertEquals(3 * THREADS, stockMovementRepository.count());
     }
 
     @Test
@@ -258,20 +310,25 @@ class StockConcurrencyTest {
     }
 
     private ServiceOrderRequest orderWithOnePart(Long productId) {
-        ServiceOrderItemRequest item = ServiceOrderItemRequest.builder()
-                .type(ServiceOrderItemType.PART)
-                .productId(productId)
-                .description("Óleo 10W40")
-                .quantity(1)
-                .unitPrice(new BigDecimal("45.00"))
-                .build();
+        return orderWithParts(List.of(productId));
+    }
 
-        ServiceOrderRequest request = ServiceOrderRequest.builder()
+    private ServiceOrderRequest orderWithParts(List<Long> productIds) {
+        List<ServiceOrderItemRequest> items = productIds.stream()
+                .map(productId -> ServiceOrderItemRequest.builder()
+                        .type(ServiceOrderItemType.PART)
+                        .productId(productId)
+                        .description("Óleo 10W40")
+                        .quantity(1)
+                        .unitPrice(new BigDecimal("45.00"))
+                        .build())
+                .toList();
+
+        return ServiceOrderRequest.builder()
                 .clientId(client.getId())
                 .vehicleId(vehicle.getId())
-                .items(List.of(item))
+                .items(items)
                 .build();
-        return request;
     }
 
     private void cleanDatabase() {
