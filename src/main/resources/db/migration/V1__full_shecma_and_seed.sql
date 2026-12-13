@@ -143,12 +143,10 @@ CREATE INDEX idx_stock_product ON stock_movements(product_id);
 
 -- 2.1 Usuários (Admin + Operadores)
 INSERT INTO users (name, email, password_hash, role, active) VALUES
--- Admin (senha: admin123)
-('Administrador', 'admin@dvmotos.com.br', '$2a$12$l8W4NpNj5IUkfYZCqerE7.0cdLTuDu90Mu9ksWApGSn7mOKcX.MG6', 'ADMIN', TRUE),
--- Operadores (senha: senha123)
-('Maria Santos', 'maria@dvmotos.com.br', '$2a$12$2fMFgVQTulTvY2I40vyeK.cEr5dvXMBZtg1usCVr3s9WDk3iOqWxG', 'OPERADOR', FALSE),
-('João Pereira', 'joao@dvmotos.com.br', '$2a$12$2fMFgVQTulTvY2I40vyeK.cEr5dvXMBZtg1usCVr3s9WDk3iOqWxG', 'OPERADOR', FALSE),
-('Carlos Mecânico', 'carlos@dvmotos.com.br', '$2a$12$2fMFgVQTulTvY2I40vyeK.cEr5dvXMBZtg1usCVr3s9WDk3iOqWxG', 'OPERADOR', FALSE);
+('Administrador', 'disabled-seed-1@invalid.local', '!', 'ADMIN', FALSE),
+('Maria Santos', 'disabled-seed-2@invalid.local', '!', 'OPERADOR', FALSE),
+('João Pereira', 'disabled-seed-3@invalid.local', '!', 'OPERADOR', FALSE),
+('Carlos Mecânico', 'disabled-seed-4@invalid.local', '!', 'OPERADOR', FALSE);
 
 -- 2.2 Categorias
 INSERT INTO categories (name, description) VALUES
@@ -162,57 +160,7 @@ INSERT INTO categories (name, description) VALUES
 ('Lubrificantes', 'Óleos e graxas'),
 ('Acessórios', 'Acessórios diversos');
 
--- 2.3 Clientes
-INSERT INTO clients (name, document_number, phone, email, address, city, state, zip_code, notes, active) VALUES
-('Roberto Silva', '123.456.789-00', '(45) 99901-1234', 'roberto.silva@email.com', 'Rua das Palmeiras, 123', 'Dois Vizinhos', 'PR', '85660-000', 'Cliente desde 2020. Sempre pontual.', true),
-('Ana Paula Oliveira', '234.567.890-11', '(45) 99902-2345', 'ana.oliveira@email.com', 'Av. Brasil, 456', 'Dois Vizinhos', 'PR', '85660-000', 'Prefere atendimento pela manhã.', true),
-('Marcos Ferreira', '345.678.901-22', '(45) 99903-3456', 'marcos.f@email.com', 'Rua Paraná, 789', 'Dois Vizinhos', 'PR', '85660-000', NULL, true),
-('Juliana Costa', '456.789.012-33', '(45) 99904-4567', 'ju.costa@email.com', 'Rua Santa Catarina, 321', 'Dois Vizinhos', 'PR', '85660-000', 'Tem 3 motos cadastradas.', true),
-('Pedro Henrique Souza', '567.890.123-44', '(45) 99905-5678', 'pedro.souza@email.com', 'Av. Presidente Vargas, 654', 'Francisco Beltrão', 'PR', '85601-000', NULL, true),
-('Carla Mendes', '678.901.234-55', '(45) 99906-6789', 'carla.mendes@email.com', 'Rua Rio Grande do Sul, 987', 'Pato Branco', 'PR', '85501-000', 'Cliente VIP - desconto especial.', true),
-('Fernando Alves', '789.012.345-66', '(45) 99907-7890', 'fernando.a@email.com', 'Rua Curitiba, 147', 'Dois Vizinhos', 'PR', '85660-000', NULL, true),
-('Luciana Ribeiro', '890.123.456-77', '(45) 99908-8901', 'lu.ribeiro@email.com', 'Av. São Paulo, 258', 'Dois Vizinhos', 'PR', '85660-000', 'Sempre traz a moto para revisão completa.', true),
-('Ricardo Gomes', '901.234.567-88', '(45) 99909-9012', 'ricardo.g@email.com', 'Rua Minas Gerais, 369', 'Dois Vizinhos', 'PR', '85660-000', NULL, true),
-('Patrícia Lima', '012.345.678-99', '(45) 99910-0123', 'patricia.lima@email.com', 'Rua Bahia, 741', 'Dois Vizinhos', 'PR', '85660-000', NULL, true),
-('Gustavo Martins', '111.222.333-44', '(45) 99911-1111', 'gustavo.m@email.com', 'Av. Central, 852', 'Francisco Beltrão', 'PR', '85601-000', 'Motoboy - precisa de atendimento rápido.', true),
-('Beatriz Cardoso', '222.333.444-55', '(45) 99912-2222', 'bia.cardoso@email.com', 'Rua das Flores, 963', 'Dois Vizinhos', 'PR', '85660-000', NULL, true),
-('Thiago Nascimento', '333.444.555-66', '(45) 99913-3333', 'thiago.n@email.com', 'Rua Amazonas, 159', 'Dois Vizinhos', 'PR', '85660-000', NULL, true),
-('Amanda Rocha', '444.555.666-77', '(45) 99914-4444', 'amanda.rocha@email.com', 'Av. Independência, 357', 'Pato Branco', 'PR', '85501-000', 'Indicada pela Carla Mendes.', true),
-('Leonardo Dias', '555.666.777-88', '(45) 99915-5555', 'leo.dias@email.com', 'Rua Goiás, 468', 'Dois Vizinhos', 'PR', '85660-000', NULL, true),
-('Moto Express LTDA', '12.345.678/0001-90', '(45) 3536-1234', 'contato@motoexpress.com.br', 'Av. Comercial, 1000', 'Dois Vizinhos', 'PR', '85660-000', 'Empresa de entregas - frota de 8 motos.', true),
-('Delivery Rápido ME', '23.456.789/0001-01', '(45) 3536-2345', 'contato@deliveryrapido.com.br', 'Rua Industrial, 500', 'Dois Vizinhos', 'PR', '85660-000', 'Contrato de manutenção mensal.', true),
-('José Inativo', '999.888.777-66', '(45) 99999-9999', 'jose.inativo@email.com', 'Rua Teste, 123', 'Dois Vizinhos', 'PR', '85660-000', 'Cliente mudou de cidade.', false);
-
--- 2.4 Veículos
-INSERT INTO vehicles (client_id, license_plate, brand, model, year, color, chassis_number, current_mileage, notes, active) VALUES
-(1, 'ABC1D23', 'Honda', 'CG 160 Titan', '2022', 'Vermelha', '9C2KC1670NR000001', 15420, 'Revisão em dia.', true),
-(1, 'DEF2E34', 'Honda', 'Bros 160', '2021', 'Preta', '9C2KC1670NR000002', 28500, 'Uso em estrada de terra.', true),
-(2, 'GHI3F45', 'Yamaha', 'Factor 150', '2023', 'Azul', '9C6KE1510P0000003', 8200, NULL, true),
-(3, 'JKL4G56', 'Honda', 'Biz 125', '2020', 'Branca', '9C2JC4110LR000004', 42000, 'Troca de óleo a cada 1500km.', true),
-(4, 'MNO5H67', 'Yamaha', 'XTZ 250 Lander', '2022', 'Preta', '9C6KG0410N0000005', 18900, 'Moto principal.', true),
-(4, 'PQR6I78', 'Honda', 'Pop 110i', '2021', 'Vermelha', '9C2JF4010MR000006', 35600, 'Uso urbano.', true),
-(4, 'STU7J89', 'Yamaha', 'MT-03', '2023', 'Azul', '9C6RG3110P0000007', 5200, 'Moto de passeio.', true),
-(5, 'VWX8K90', 'Honda', 'CB 300F Twister', '2022', 'Preta', '9C2NC4310NR000008', 22100, NULL, true),
-(6, 'YZA9L01', 'BMW', 'G 310 GS', '2023', 'Branca', 'WB30G3109PR000009', 12400, 'Cliente VIP.', true),
-(7, 'BCD0M12', 'Honda', 'CG 160 Start', '2021', 'Prata', '9C2KC0810MR000010', 38700, NULL, true),
-(8, 'EFG1N23', 'Yamaha', 'NMAX 160', '2022', 'Cinza', '9C6SG6510N0000011', 16800, 'Scooter - cuidado especial.', true),
-(9, 'HIJ2O34', 'Honda', 'XRE 190', '2021', 'Vermelha', '9C2LD2810MR000012', 31200, NULL, true),
-(10, 'KLM3P45', 'Suzuki', 'Burgman 125i', '2022', 'Preta', '9CDSF41A0N0000013', 14500, NULL, true),
-(11, 'NOP4Q56', 'Honda', 'CG 160 Cargo', '2020', 'Vermelha', '9C2KC1870LR000014', 67800, 'Uso intenso - revisão frequente.', true),
-(11, 'QRS5R67', 'Honda', 'CG 160 Cargo', '2021', 'Vermelha', '9C2KC1870MR000015', 52300, 'Moto reserva.', true),
-(12, 'TUV6S78', 'Yamaha', 'Fazer 250', '2023', 'Azul', '9C6KG1410P0000016', 7600, NULL, true),
-(13, 'WXY7T89', 'Honda', 'CB 500X', '2022', 'Preta', '9C2PC6400NR000017', 19500, 'Adventure - viagens longas.', true),
-(14, 'ZAB8U90', 'Honda', 'PCX 150', '2023', 'Branca', '9C2KF1400PR000018', 4200, NULL, true),
-(15, 'CDE9V01', 'Kawasaki', 'Z400', '2022', 'Verde', 'JKAEXMJ1XNA000019', 11800, 'Moto esportiva.', true),
-(16, 'FGH0W12', 'Honda', 'CG 160 Cargo', '2022', 'Branca', '9C2KC1870NR000020', 45200, 'Frota - Moto 01', true),
-(16, 'IJK1X23', 'Honda', 'CG 160 Cargo', '2022', 'Branca', '9C2KC1870NR000021', 48900, 'Frota - Moto 02', true),
-(16, 'LMN2Y34', 'Honda', 'CG 160 Cargo', '2022', 'Branca', '9C2KC1870NR000022', 51300, 'Frota - Moto 03', true),
-(16, 'OPQ3Z45', 'Honda', 'CG 160 Cargo', '2023', 'Branca', '9C2KC1870PR000023', 22100, 'Frota - Moto 04', true),
-(17, 'RST4A56', 'Yamaha', 'Factor 150', '2021', 'Vermelha', '9C6KE1510M0000024', 58400, 'Frota Delivery', true),
-(17, 'UVW5B67', 'Yamaha', 'Factor 150', '2022', 'Vermelha', '9C6KE1510N0000025', 39700, 'Frota Delivery', true),
-(18, 'XYZ6C78', 'Honda', 'CG 125 Fan', '2015', 'Preta', '9C2JC3010FR000026', 89000, 'Moto vendida.', false);
-
--- 2.5 Produtos
+-- 2.3 Produtos
 INSERT INTO products (name, description, category_id, barcode, cost_price, sale_price, stock_quantity, minimum_stock, active) VALUES
 -- Filtros (category_id = 1)
 ('Filtro de Óleo Honda CG/Bros/XRE', 'Filtro de óleo original Honda', 1, '7891234567890', 18.50, 35.00, 45, 10, true),
@@ -279,165 +227,233 @@ INSERT INTO products (name, description, category_id, barcode, cost_price, sale_
 ('Guidão Alumínio CG', 'Guidão esportivo', 9, '7891234567973', 85.00, 145.00, 6, 2, true),
 ('Protetor de Motor CG', 'Protetor lateral', 9, '7891234567974', 120.00, 195.00, 4, 2, true);
 
--- 2.6 Ordens de Serviço
--- Conversão de Status: FINALIZADA -> COMPLETED, EM_ANDAMENTO -> IN_PROGRESS, etc.
-INSERT INTO service_orders (client_id, vehicle_id, user_id, status, entry_mileage, services_amount, parts_amount, discount_amount, total_amount, notes, created_at, completed_at) VALUES
--- OS Finalizadas (últimos 30 dias)
-(1, 1, 1, 'COMPLETED', 15200, 80.00, 83.00, 0.00, 163.00, 'Troca de óleo e filtro. Moto OK.', '2025-12-20 09:30:00', '2025-12-20 10:45:00'),
-(2, 3, 1, 'COMPLETED', 8000, 150.00, 220.00, 20.00, 350.00, 'Troca de pneu traseiro e revisão.', '2025-12-22 14:00:00', '2025-12-22 16:30:00'),
-(3, 4, 2, 'COMPLETED', 41500, 80.00, 131.00, 0.00, 211.00, 'Troca de óleo, filtro e pastilhas.', '2025-12-28 08:00:00', '2025-12-28 09:30:00'),
-(4, 5, 1, 'COMPLETED', 18500, 250.00, 145.00, 0.00, 395.00, 'Revisão completa + kit relação.', '2026-01-03 10:00:00', '2026-01-03 14:00:00'),
-(5, 8, 2, 'COMPLETED', 21800, 80.00, 83.00, 0.00, 163.00, 'Troca de óleo e filtro.', '2026-01-05 15:00:00', '2026-01-05 16:00:00'),
-(11, 14, 1, 'COMPLETED', 67200, 350.00, 535.00, 50.00, 835.00, 'Revisão completa + kit relação + pneus.', '2026-01-08 08:00:00', '2026-01-08 17:00:00'),
-(6, 9, 1, 'COMPLETED', 12200, 120.00, 95.00, 0.00, 215.00, 'Revisão básica BMW.', '2026-01-10 09:00:00', '2026-01-10 12:00:00'),
-(8, 11, 2, 'COMPLETED', 16500, 150.00, 165.00, 0.00, 315.00, 'Troca correias + revisão scooter.', '2026-01-12 14:00:00', '2026-01-12 17:30:00'),
+SELECT setseed(0.42);
 
--- OS Em andamento
-(7, 10, 1, 'IN_PROGRESS', 38500, 80.00, 48.00, 0.00, 128.00, 'Troca de óleo. Aguardando cliente buscar.', '2026-01-14 10:00:00', NULL),
-(9, 12, 2, 'IN_PROGRESS', 31000, 200.00, 280.00, 0.00, 480.00, 'Troca de pneus dianteiro e traseiro.', '2026-01-14 14:00:00', NULL),
-(16, 21, 1, 'IN_PROGRESS', 51100, 250.00, 145.00, 30.00, 365.00, 'Revisão + kit relação. Frota Moto Express.', '2026-01-15 08:00:00', NULL),
+CREATE FUNCTION pg_temp.rnd(low INT, high INT) RETURNS INT LANGUAGE sql VOLATILE AS $$
+    SELECT low + floor(random() * (high - low + 1))::INT
+$$;
 
--- OS Aguardando peça
-(13, 17, 2, 'WAITING_PARTS', 19200, 400.00, 0.00, 0.00, 400.00, 'Aguardando estator. Previsão: 3 dias.', '2026-01-13 09:00:00', NULL),
-(4, 7, 1, 'WAITING_PARTS', 5100, 300.00, 0.00, 0.00, 300.00, 'Aguardando kit pistão MT-03. Yamaha sem estoque.', '2026-01-11 11:00:00', NULL),
+CREATE FUNCTION pg_temp.move(p_product BIGINT, p_type TEXT, p_quantity INT, p_time TIMESTAMP,
+                             p_reason TEXT, p_user BIGINT, p_order BIGINT) RETURNS VOID LANGUAGE plpgsql AS $$
+DECLARE
+    previous INT;
+    following INT;
+BEGIN
+    SELECT stock_quantity INTO previous FROM products WHERE id = p_product;
+    following := CASE p_type
+        WHEN 'IN' THEN previous + p_quantity
+        WHEN 'OUT' THEN previous - p_quantity
+        ELSE p_quantity
+    END;
+    UPDATE products SET stock_quantity = following WHERE id = p_product;
+    INSERT INTO stock_movements (product_id, type, quantity, previous_quantity, new_quantity, reason,
+                                 service_order_id, user_id, created_at)
+    VALUES (p_product, p_type, p_quantity, previous, following, p_reason, p_order, p_user, p_time);
+END $$;
 
--- OS Abertas (hoje)
-(10, 13, 1, 'OPEN', 14400, 0.00, 0.00, 0.00, 0.00, 'Cliente trouxe com barulho no motor.', '2026-01-15 09:00:00', NULL),
-(12, 16, 2, 'OPEN', 7500, 0.00, 0.00, 0.00, 0.00, 'Revisão de 10.000km', '2026-01-15 10:30:00', NULL),
-(17, 25, 1, 'OPEN', 39500, 0.00, 0.00, 0.00, 0.00, 'Frota Delivery - Moto fazendo barulho.', '2026-01-15 11:00:00', NULL),
+CREATE TEMP TABLE sim_job (service TEXT, price NUMERIC(10, 2), pattern TEXT) ON COMMIT DROP;
+INSERT INTO sim_job VALUES
+    ('Troca de óleo', 40, 'Óleo Motor%'),
+    ('Troca de óleo', 40, 'Óleo Motor%'),
+    ('Troca de filtro de óleo', 25, 'Filtro de Óleo%'),
+    ('Revisão geral', 180, 'Óleo Motor%'),
+    ('Troca de pastilhas', 80, 'Pastilha%'),
+    ('Troca de fluido de freio', 60, 'Fluido de Freio%'),
+    ('Troca de kit relação', 120, 'Kit Relação%'),
+    ('Instalação de corrente', 70, 'Corrente%'),
+    ('Troca de bateria', 30, 'Bateria%'),
+    ('Troca de vela', 35, 'Vela%'),
+    ('Troca de filtro de ar', 30, 'Filtro de Ar%'),
+    ('Troca de pneu', 50, 'Pneu%'),
+    ('Regulagem de válvulas', 220, NULL),
+    ('Diagnóstico elétrico', 90, NULL);
 
--- OS Cancelada
-(15, 19, 1, 'CANCELLED', 11600, 0.00, 0.00, 0.00, 0.00, 'Cliente desistiu do serviço.', '2026-01-09 16:00:00', NULL);
+CREATE TEMP TABLE sim_vehicle (id BIGINT, client_id BIGINT, joined INT, mileage INT, last_day INT) ON COMMIT DROP;
+CREATE TEMP TABLE sim_arrival (product_id BIGINT PRIMARY KEY, day INT) ON COMMIT DROP;
 
--- 2.7 Itens das Ordens de Serviço
--- Conversão de Tipo: SERVICO -> SERVICE, PECA -> PART
-INSERT INTO service_order_items (service_order_id, type, product_id, description, quantity, unit_price, total_price) VALUES
--- OS 1 - Troca de óleo e filtro
-(1, 'SERVICE', NULL, 'Mão de obra troca de óleo', 1, 50.00, 50.00),
-(1, 'SERVICE', NULL, 'Limpeza geral', 1, 30.00, 30.00),
-(1, 'PART', 1, 'Filtro de Óleo Honda', 1, 35.00, 35.00),
-(1, 'PART', 38, 'Óleo Motor 10W30 1L', 1, 48.00, 48.00),
+DO $$
+DECLARE
+    days CONSTANT INT := 730;
+    total_clients CONSTANT INT := 180;
+    total_vehicles CONSTANT INT := 240;
+    first_names TEXT[] := ARRAY['Ana','Bruno','Camila','Diego','Eduarda','Felipe','Gabriela','Henrique','Isabela',
+        'Jorge','Larissa','Marcelo','Natália','Otávio','Paula','Rafael','Sabrina','Thiago','Vanessa','William'];
+    last_names TEXT[] := ARRAY['Silva','Santos','Oliveira','Costa','Ferreira','Ribeiro','Carvalho','Araújo','Melo'];
+    cities TEXT[] := ARRAY['São Paulo','Osasco','Guarulhos','Campinas','Santo André','Barueri'];
+    brands TEXT[] := ARRAY['Honda','Honda','Honda','Honda','Honda','Yamaha','Yamaha','Yamaha','Suzuki','Kawasaki'];
+    models TEXT[] := ARRAY['CG 160','Biz 125','NXR 160 Bros','CB 300F','PCX 160','Factor 150','Fazer 250',
+        'XTZ 150','Yes 125','Ninja 400'];
+    colors TEXT[] := ARRAY['Preta','Vermelha','Azul','Prata','Branca','Cinza'];
+    start_day TIMESTAMP := date_trunc('day', localtimestamp) - INTERVAL '730 days';
+    users_ids BIGINT[];
+    joined_day INT;
+    owner_index INT;
+    model_index INT;
+    new_id BIGINT;
+    vehicle sim_vehicle%ROWTYPE;
+    product products%ROWTYPE;
+    job sim_job%ROWTYPE;
+    d INT;
+    n INT;
+    volume INT;
+    age INT;
+    operator_id BIGINT;
+    opened TIMESTAMP;
+    finished TIMESTAMP;
+    morning TIMESTAMP;
+    order_id BIGINT;
+    order_status TEXT;
+    entry INT;
+    used BIGINT[];
+    used_product BIGINT;
+    first_service TEXT;
+    jobs_count INT;
+    services NUMERIC(10, 2);
+    parts NUMERIC(10, 2);
+    discount NUMERIC(10, 2);
+BEGIN
+    SELECT array_agg(id ORDER BY id) INTO users_ids FROM users;
+    FOR i IN 0 .. total_clients - 1 LOOP
+        joined_day := CASE WHEN i < total_clients * 0.3 THEN 0
+            ELSE floor((i - total_clients * 0.3) / (total_clients * 0.7) * (days - 20))::INT END;
+        INSERT INTO clients (name, document_number, phone, email, city, state, active, created_at)
+        VALUES (
+            first_names[1 + i % array_length(first_names, 1)] || ' ' || last_names[1 + i % array_length(last_names, 1)],
+            '000.' || lpad((i + 1)::TEXT, 3, '0') || '.000-00',
+            '(11) 9' || pg_temp.rnd(1000, 9999) || '-' || pg_temp.rnd(1000, 9999),
+            'cliente' || (i + 1) || '@example.com',
+            cities[pg_temp.rnd(1, array_length(cities, 1))],
+            'SP',
+            random() > 0.04,
+            start_day + joined_day * INTERVAL '1 day' + INTERVAL '9 hours');
+    END LOOP;
 
--- OS 2 - Pneu e revisão
-(2, 'SERVICE', NULL, 'Troca de pneu traseiro', 1, 50.00, 50.00),
-(2, 'SERVICE', NULL, 'Revisão de freios', 1, 60.00, 60.00),
-(2, 'SERVICE', NULL, 'Regulagem geral', 1, 40.00, 40.00),
-(2, 'PART', 6, 'Pneu Traseiro 90/90-18 Pirelli', 1, 220.00, 220.00),
+    FOR i IN 1 .. total_vehicles LOOP
+        owner_index := CASE WHEN i <= total_clients THEN i - 1 ELSE pg_temp.rnd(0, total_clients - 1) END;
+        joined_day := CASE WHEN owner_index < total_clients * 0.3 THEN 0
+            ELSE floor((owner_index - total_clients * 0.3) / (total_clients * 0.7) * (days - 20))::INT END;
+        model_index := pg_temp.rnd(1, array_length(models, 1));
+        entry := pg_temp.rnd(500, 30000);
+        INSERT INTO vehicles (client_id, license_plate, brand, model, year, color, current_mileage, created_at)
+        VALUES (
+            owner_index + 1,
+            'S' || chr(65 + (i / 26) % 26) || chr(65 + i % 26) || (i % 10) || chr(65 + (i * 7) % 26)
+                || lpad((i % 100)::TEXT, 2, '0'),
+            brands[model_index],
+            models[model_index],
+            pg_temp.rnd(2016, 2024)::TEXT,
+            colors[pg_temp.rnd(1, array_length(colors, 1))],
+            entry,
+            start_day + joined_day * INTERVAL '1 day' + INTERVAL '9 hours')
+        RETURNING id INTO new_id;
+        INSERT INTO sim_vehicle VALUES (new_id, owner_index + 1, joined_day, entry, joined_day);
+    END LOOP;
 
--- OS 3 - Óleo, filtro e pastilhas
-(3, 'SERVICE', NULL, 'Mão de obra troca de óleo', 1, 50.00, 50.00),
-(3, 'SERVICE', NULL, 'Troca de pastilhas', 1, 30.00, 30.00),
-(3, 'PART', 1, 'Filtro de Óleo Honda', 1, 35.00, 35.00),
-(3, 'PART', 38, 'Óleo Motor 10W30 1L', 1, 48.00, 48.00),
-(3, 'PART', 11, 'Pastilha de Freio Dianteira', 1, 48.00, 48.00),
+    UPDATE products SET stock_quantity = 0, created_at = start_day WHERE active;
+    FOR product IN SELECT * FROM products WHERE active ORDER BY id LOOP
+        PERFORM pg_temp.move(product.id, 'IN', greatest(coalesce(product.minimum_stock, 0), 3) * 3,
+            start_day + INTERVAL '7 hours', 'Estoque inicial', users_ids[1], NULL);
+    END LOOP;
 
--- OS 4 - Revisão completa + kit relação
-(4, 'SERVICE', NULL, 'Revisão completa', 1, 150.00, 150.00),
-(4, 'SERVICE', NULL, 'Troca kit relação', 1, 100.00, 100.00),
-(4, 'PART', 21, 'Kit Relação CG 160', 1, 145.00, 145.00),
+    FOR d IN 0 .. days LOOP
+        morning := least(start_day + d * INTERVAL '1 day' + INTERVAL '7 hours', localtimestamp);
 
--- OS 5 - Troca de óleo
-(5, 'SERVICE', NULL, 'Mão de obra troca de óleo', 1, 50.00, 50.00),
-(5, 'SERVICE', NULL, 'Verificação geral', 1, 30.00, 30.00),
-(5, 'PART', 1, 'Filtro de Óleo Honda', 1, 35.00, 35.00),
-(5, 'PART', 38, 'Óleo Motor 10W30 1L', 1, 48.00, 48.00),
+        FOR product IN SELECT p.* FROM products p JOIN sim_arrival a ON a.product_id = p.id
+                       WHERE a.day = d ORDER BY p.id LOOP
+            PERFORM pg_temp.move(product.id, 'IN', greatest(coalesce(product.minimum_stock, 0), 3) * 3,
+                morning, 'Compra de fornecedor', users_ids[1], NULL);
+            DELETE FROM sim_arrival a WHERE a.product_id = product.id;
+        END LOOP;
 
--- OS 6 - Revisão completa motoboy
-(6, 'SERVICE', NULL, 'Revisão completa', 1, 200.00, 200.00),
-(6, 'SERVICE', NULL, 'Troca kit relação', 1, 100.00, 100.00),
-(6, 'SERVICE', NULL, 'Balanceamento', 1, 50.00, 50.00),
-(6, 'PART', 21, 'Kit Relação CG 160', 1, 145.00, 145.00),
-(6, 'PART', 6, 'Pneu Traseiro 90/90-18', 1, 220.00, 220.00),
-(6, 'PART', 7, 'Pneu Dianteiro 2.75-18', 1, 170.00, 170.00),
+        IF d % 30 = 15 THEN
+            SELECT * INTO product FROM products WHERE active ORDER BY random() LIMIT 1;
+            IF product.stock_quantity > 0 THEN
+                PERFORM pg_temp.move(product.id, 'ADJUSTMENT', product.stock_quantity - 1,
+                    morning, 'Inventário', users_ids[1], NULL);
+            END IF;
+        END IF;
 
--- OS 7 - Revisão BMW
-(7, 'SERVICE', NULL, 'Revisão básica', 1, 80.00, 80.00),
-(7, 'SERVICE', NULL, 'Diagnóstico eletrônico', 1, 40.00, 40.00),
-(7, 'PART', 23, 'Corrente 428H', 1, 95.00, 95.00),
+        CONTINUE WHEN extract(DOW FROM start_day + d * INTERVAL '1 day') = 0;
 
--- OS 8 - Scooter
-(8, 'SERVICE', NULL, 'Revisão scooter', 1, 100.00, 100.00),
-(8, 'SERVICE', NULL, 'Troca correia CVT', 1, 50.00, 50.00),
-(8, 'PART', 22, 'Kit Relação Bros 160', 1, 165.00, 165.00),
+        volume := 1 + round(d::NUMERIC / days * 2)::INT + pg_temp.rnd(0, 1);
 
--- OS 9 - Em andamento
-(9, 'SERVICE', NULL, 'Mão de obra troca de óleo', 1, 50.00, 50.00),
-(9, 'SERVICE', NULL, 'Lavagem', 1, 30.00, 30.00),
-(9, 'PART', 38, 'Óleo Motor 10W30 1L', 1, 48.00, 48.00),
+        FOR n IN 0 .. volume - 1 LOOP
+            SELECT * INTO vehicle FROM sim_vehicle v WHERE v.joined <= d ORDER BY random() LIMIT 1;
+            operator_id := users_ids[pg_temp.rnd(1, array_length(users_ids, 1))];
+            opened := least(start_day + d * INTERVAL '1 day' + (8 + n * 9.0 / volume) * INTERVAL '1 hour',
+                localtimestamp);
+            finished := least(opened + pg_temp.rnd(1, 30) * INTERVAL '1 hour', localtimestamp);
+            age := days - d;
 
--- OS 10 - Pneus
-(10, 'SERVICE', NULL, 'Troca de pneus', 1, 100.00, 100.00),
-(10, 'SERVICE', NULL, 'Balanceamento', 1, 50.00, 50.00),
-(10, 'SERVICE', NULL, 'Alinhamento', 1, 50.00, 50.00),
-(10, 'PART', 8, 'Pneu Traseiro Michelin', 1, 280.00, 280.00),
+            order_status := CASE WHEN random() < 0.06 THEN 'CANCELLED' ELSE 'COMPLETED' END;
+            IF age <= 7 AND random() < (CASE WHEN age <= 1 THEN 0.9 ELSE 0.35 END) THEN
+                order_status := (ARRAY['OPEN','IN_PROGRESS','IN_PROGRESS','WAITING_PARTS'])[pg_temp.rnd(1, 4)];
+            END IF;
 
--- OS 11 - Frota
-(11, 'SERVICE', NULL, 'Revisão completa', 1, 150.00, 150.00),
-(11, 'SERVICE', NULL, 'Troca kit relação', 1, 100.00, 100.00),
-(11, 'PART', 21, 'Kit Relação CG 160', 1, 145.00, 145.00);
+            entry := vehicle.mileage + (d - vehicle.last_day) * pg_temp.rnd(15, 45);
+            UPDATE sim_vehicle v SET mileage = entry, last_day = d WHERE v.id = vehicle.id;
 
--- 2.8 Movimentações de Estoque
--- CORREÇÃO: Preenchimento das colunas quantity, previous_quantity, new_quantity
-INSERT INTO stock_movements (product_id, type, quantity, previous_quantity, new_quantity, reason, service_order_id, user_id, created_at) VALUES
--- Entradas iniciais de estoque
-(1, 'IN', 50, 0, 50, 'Compra fornecedor - NF 12345', NULL, 1, '2025-12-01 10:00:00'),
-(2, 'IN', 40, 0, 40, 'Compra fornecedor - NF 12345', NULL, 1, '2025-12-01 10:00:00'),
-(6, 'IN', 15, 0, 15, 'Compra fornecedor - NF 12346', NULL, 1, '2025-12-05 14:00:00'),
-(7, 'IN', 12, 0, 12, 'Compra fornecedor - NF 12346', NULL, 1, '2025-12-05 14:00:00'),
-(21, 'IN', 20, 0, 20, 'Compra fornecedor - NF 12347', NULL, 1, '2025-12-10 09:00:00'),
-(38, 'IN', 100, 0, 100, 'Compra fornecedor - NF 12348', NULL, 1, '2025-12-15 11:00:00'),
+            INSERT INTO service_orders (client_id, vehicle_id, user_id, status, entry_mileage, created_at, completed_at)
+            VALUES (vehicle.client_id, vehicle.id, operator_id, order_status, entry, opened,
+                CASE WHEN order_status = 'COMPLETED' THEN finished END)
+            RETURNING id INTO order_id;
 
--- Saídas por OS (vendas)
--- Nota: Os valores anteriores aqui são estimativos para validar o schema, já que é seed data.
-(1, 'OUT', 1, 50, 49, 'Venda - OS #1', 1, 1, '2025-12-20 10:45:00'),
-(38, 'OUT', 1, 100, 99, 'Venda - OS #1', 1, 1, '2025-12-20 10:45:00'),
-(6, 'OUT', 1, 15, 14, 'Venda - OS #2', 2, 1, '2025-12-22 16:30:00'),
-(1, 'OUT', 1, 49, 48, 'Venda - OS #3', 3, 2, '2025-12-28 09:30:00'),
-(38, 'OUT', 1, 99, 98, 'Venda - OS #3', 3, 2, '2025-12-28 09:30:00'),
-(11, 'OUT', 1, 60, 59, 'Venda - OS #3', 3, 2, '2025-12-28 09:30:00'),
-(21, 'OUT', 1, 20, 19, 'Venda - OS #4', 4, 1, '2026-01-03 14:00:00'),
-(1, 'OUT', 1, 48, 47, 'Venda - OS #5', 5, 2, '2026-01-05 16:00:00'),
-(38, 'OUT', 1, 98, 97, 'Venda - OS #5', 5, 2, '2026-01-05 16:00:00'),
-(21, 'OUT', 1, 19, 18, 'Venda - OS #6', 6, 1, '2026-01-08 17:00:00'),
-(6, 'OUT', 1, 14, 13, 'Venda - OS #6', 6, 1, '2026-01-08 17:00:00'),
-(7, 'OUT', 1, 12, 11, 'Venda - OS #6', 6, 1, '2026-01-08 17:00:00'),
+            used := ARRAY[]::BIGINT[];
+            first_service := NULL;
+            jobs_count := CASE WHEN random() < 0.25 THEN 2 ELSE 1 END;
 
--- Ajuste de inventário
-(10, 'ADJUSTMENT', -2, 12, 10, 'Ajuste inventário - câmaras danificadas', NULL, 1, '2026-01-02 08:00:00'),
+            FOR j IN 1 .. jobs_count LOOP
+                SELECT * INTO job FROM sim_job ORDER BY random() LIMIT 1;
+                CONTINUE WHEN job.service = first_service;
+                first_service := job.service;
 
--- Saídas por OS em andamento (9, 10 e 11), que já tinham itens mas ainda sem baixa de estoque
-(38, 'OUT', 1, 97, 96, 'Venda - OS #9', 9, 1, '2026-01-14 12:00:00'),
-(8, 'OUT', 1, 8, 7, 'Venda - OS #10', 10, 2, '2026-01-14 16:00:00'),
-(21, 'OUT', 1, 18, 17, 'Venda - OS #11', 11, 1, '2026-01-15 17:00:00');
+                INSERT INTO service_order_items (service_order_id, type, description, quantity, unit_price,
+                                                 total_price, created_at)
+                VALUES (order_id, 'SERVICE', job.service, 1, job.price, job.price, opened);
 
--- 2.9 Novas Ordens de Serviço (adicional)
-INSERT INTO service_orders (client_id, vehicle_id, user_id, status, entry_mileage, services_amount, parts_amount, discount_amount, total_amount, notes, created_at, completed_at) VALUES
-(15, 19, 2, 'COMPLETED', 11750, 100.00, 66.00, 0.00, 166.00, 'Troca de óleo, filtro de combustível e revisão geral.', '2026-01-18 09:00:00', '2026-01-18 10:30:00'),
-(12, 16, 3, 'COMPLETED', 7550, 70.00, 52.00, 0.00, 122.00, 'Troca de pastilhas dianteiras e sangria do sistema de freio.', '2026-01-19 13:30:00', '2026-01-19 15:00:00');
+                SELECT * INTO product FROM products
+                WHERE active AND name ILIKE job.pattern ORDER BY random() LIMIT 1;
+                CONTINUE WHEN NOT FOUND;
 
--- 2.10 Itens adicionais (OS aguardando peça + novas OS)
-INSERT INTO service_order_items (service_order_id, type, product_id, description, quantity, unit_price, total_price) VALUES
--- OS 12 - Aguardando estator (só mão de obra faturada; peça ainda não baixa estoque)
-(12, 'SERVICE', NULL, 'Diagnóstico elétrico - falha no carregamento', 1, 100.00, 100.00),
-(12, 'SERVICE', NULL, 'Mão de obra - troca de estator (aguardando peça)', 1, 300.00, 300.00),
+                IF product.stock_quantity < 1 THEN
+                    PERFORM pg_temp.move(product.id, 'IN', greatest(coalesce(product.minimum_stock, 0), 3) * 3,
+                        opened, 'Compra emergencial', users_ids[1], NULL);
+                END IF;
+                PERFORM pg_temp.move(product.id, 'OUT', 1, opened,
+                    'Saída automática - OS #' || order_id, operator_id, order_id);
+                used := used || product.id;
 
--- OS 13 - Aguardando kit pistão (só mão de obra faturada; peça ainda não baixa estoque)
-(13, 'SERVICE', NULL, 'Diagnóstico de motor - baixa compressão', 1, 100.00, 100.00),
-(13, 'SERVICE', NULL, 'Mão de obra - troca de kit pistão (aguardando peça)', 1, 200.00, 200.00),
+                INSERT INTO service_order_items (service_order_id, type, product_id, description, quantity,
+                                                 unit_price, total_price, created_at)
+                VALUES (order_id, 'PART', product.id, product.name, 1, product.sale_price, product.sale_price, opened);
 
--- OS 18 - Troca de óleo, filtro e revisão (Kawasaki Z400)
-(18, 'SERVICE', NULL, 'Troca de óleo e filtro', 1, 60.00, 60.00),
-(18, 'SERVICE', NULL, 'Revisão geral', 1, 40.00, 40.00),
-(18, 'PART', 38, 'Óleo Motor 10W30 Semissintético 1L', 1, 48.00, 48.00),
-(18, 'PART', 5, 'Filtro de Combustível Universal', 1, 18.00, 18.00),
+                INSERT INTO sim_arrival
+                SELECT p.id, d + pg_temp.rnd(3, 12) FROM products p
+                WHERE p.id = product.id AND p.stock_quantity <= coalesce(p.minimum_stock, 0)
+                ON CONFLICT DO NOTHING;
+            END LOOP;
 
--- OS 19 - Freios (Yamaha Fazer 250)
-(19, 'SERVICE', NULL, 'Troca de pastilhas dianteiras', 1, 40.00, 40.00),
-(19, 'SERVICE', NULL, 'Sangria do sistema de freio', 1, 30.00, 30.00),
-(19, 'PART', 15, 'Fluido de Freio DOT4 500ml', 1, 52.00, 52.00);
+            IF order_status = 'CANCELLED' THEN
+                FOREACH used_product IN ARRAY used LOOP
+                    PERFORM pg_temp.move(used_product, 'IN', 1, opened,
+                        'Estorno - OS #' || order_id || ' cancelada', operator_id, order_id);
+                END LOOP;
+            END IF;
 
--- 2.11 Movimentações de estoque das novas OS (18 e 19)
-INSERT INTO stock_movements (product_id, type, quantity, previous_quantity, new_quantity, reason, service_order_id, user_id, created_at) VALUES
-(38, 'OUT', 1, 96, 95, 'Venda - OS #18', 18, 2, '2026-01-18 10:30:00'),
-(5, 'OUT', 1, 60, 59, 'Venda - OS #18', 18, 2, '2026-01-18 10:30:00'),
-(15, 'OUT', 1, 25, 24, 'Venda - OS #19', 19, 3, '2026-01-19 15:00:00');
+            SELECT coalesce(sum(total_price) FILTER (WHERE type = 'SERVICE'), 0),
+                   coalesce(sum(total_price) FILTER (WHERE type = 'PART'), 0)
+            INTO services, parts
+            FROM service_order_items WHERE service_order_id = order_id;
+            discount := CASE WHEN random() < 0.08 THEN round((services + parts) * 0.05) ELSE 0 END;
+
+            UPDATE service_orders
+            SET services_amount = services, parts_amount = parts, discount_amount = discount,
+                total_amount = services + parts - discount
+            WHERE id = order_id;
+
+            IF order_status = 'COMPLETED' THEN
+                UPDATE vehicles SET current_mileage = entry WHERE id = vehicle.id;
+            END IF;
+        END LOOP;
+    END LOOP;
+END $$;

@@ -2,6 +2,7 @@ package com.dvmotos.dto.request;
 
 import jakarta.validation.constraints.*;
 import lombok.Data;
+
 import java.math.BigDecimal;
 
 @Data
@@ -34,4 +35,8 @@ public class ProductRequest {
 
     @Size(max = 10, message = "Unidade deve ter no máximo 10 caracteres")
     private String unit = "UN";
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode == null || barcode.isBlank() ? null : barcode;
+    }
 }
