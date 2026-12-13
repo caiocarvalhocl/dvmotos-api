@@ -68,6 +68,8 @@ A product is listed as low stock when it is active and its stock is less than or
 | Category | name                                          | name, ignoring case                        |
 | User     | name, e-mail, password (6 characters or more) | e-mail                                     |
 
+CPF and CNPJ are stored as `000.000.000-00` and `00.000.000/0000-00`, whatever punctuation was typed. A value that is neither 11 digits nor a 14-character CNPJ is kept as typed, and check digits are not validated.
+
 License plates must be in the old format (`ABC-1234`, hyphen optional) or Mercosul (`ABC1D23`) and are stored in upper case.
 
 Nothing is physically deleted, except service order items. `DELETE` on clients, vehicles, products, categories and users marks the record as inactive, and it can be reactivated. Deactivating a client does not deactivate their vehicles.
