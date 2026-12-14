@@ -90,7 +90,13 @@ Dependabot checks Maven, GitHub Actions and Docker dependencies weekly.
 
 Start the API as above, then run `npm install && npm start` inside the `frontend/` folder of the `dvmotos` repository. Its development environment points at `http://localhost:8080/api`. The frontend's Cypress suite expects this API running with an H2 profile, as described in that repository's README.
 
-CORS accepts only `http://localhost:4200`, `http://localhost:3000`, `https://dvmotos.com.br` and `https://app.dvmotos.com.br`.
+Browsers may only call the API from the origins listed in `CORS_ALLOWED_ORIGINS`, separated by commas. It defaults to `http://localhost:4200`. When the frontend is served from another address, set it in `.env` (or export it when running without Docker) and restart the API:
+
+```bash
+CORS_ALLOWED_ORIGINS=http://192.168.0.10,http://localhost:4200
+```
+
+Each entry must match the address shown by the browser, including the scheme and port: `http://192.168.0.10` and `http://192.168.0.10:4200` are different origins.
 
 ## History
 
