@@ -10,10 +10,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ClientRequestTest {
 
-    private String normalize(String documentNumber) {
-        return ClientRequest.builder().name("Cliente").documentNumber(documentNumber).build().documentNumber();
-    }
-
     @ParameterizedTest
     @CsvSource({
             "12345678909, 123.456.789-09",
@@ -42,5 +38,9 @@ class ClientRequestTest {
     @DisplayName("deve converter documento em branco em nulo")
     void shouldConvertBlankToNull(String typed) {
         assertThat(normalize(typed)).isNull();
+    }
+
+    private String normalize(String documentNumber) {
+        return ClientRequest.builder().name("Cliente").documentNumber(documentNumber).build().documentNumber();
     }
 }

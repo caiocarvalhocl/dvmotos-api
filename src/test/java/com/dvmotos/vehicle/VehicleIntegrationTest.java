@@ -1,0 +1,197 @@
+package com.dvmotos.vehicle;
+
+import com.dvmotos.IntegrationTest;
+import com.dvmotos.client.Client;
+import com.dvmotos.serviceorder.ServiceOrder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+class VehicleIntegrationTest extends IntegrationTest {
+
+    private Client client;
+
+    @BeforeEach
+    void setUp() {
+        client = clientRepository.save(Client.builder().name("Cliente").build());
+    }
+
+    @Nested
+    @DisplayName("POST /vehicles")
+    class Create {
+
+        @Test
+        @DisplayName("deve salvar a placa sem hífen e em maiúsculas")
+        void shouldStorePlateWithoutHyphen() throws Exception {
+            createVehicle("abc-1234")
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.licensePlate").value("ABC1234"));
+        }
+
+        @ParameterizedTest
+        @CsvSource({ "ABC-1234, ABC1234", "ABC1234, ABC-1234", "ABC1234, abc-1234" })
+        @DisplayName("não deve cadastrar a mesma placa com e sem hífen")
+        void shouldRejectSamePlateOnCreate(String first, String second) throws Exception {
+            createVehicle(first).andExpect(status().isCreated());
+
+            createVehicle(second).andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("deve rejeitar criação de veículo com cliente inativo")
+        void shouldRejectCreateVehicleWithInactiveClient() throws Exception {
+            client = clientRepository.save(Client.builder().name("Cliente").active(false).build());
+
+            mockMvc.perform(authorized(post("/vehicles"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(vehicleJson("ABC-1234", client.getId())))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /vehicles/{id}")
+    class Update {
+
+        @Test
+        @DisplayName("não deve editar um veículo para a placa de outro mudando o hífen")
+        void shouldRejectSamePlateOnUpdate() throws Exception {
+            saveVehicle("ABC1234", "CG 160");
+            Vehicle other = saveVehicle("XYZ9876", "Biz 125");
+
+            mockMvc.perform(authorized(put("/vehicles/" + other.getId()))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(vehicleJson("ABC-1234")))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("deve aceitar atualização do cadastro do veículo para o mesmo cliente inativo")
+        void shouldAcceptUpdateVehicleWithSameInactiveClient() throws Exception {
+            client = clientRepository.save(Client.builder().name("Cliente").active(false).build());
+            Vehicle vehicle = saveVehicle("ABC-1234", "CG 160");
+
+            mockMvc.perform(authorized(put("/vehicles/" + vehicle.getId()))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(vehicleJson("ABC-1234", client.getId())))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        @DisplayName("deve rejeitar a transferência do cadastro do veículo para outro cliente inativo")
+        void shouldRejectTransferVehicleForInactiveClient() throws Exception {
+            Client inactiveClient = clientRepository.save(Client.builder().name("Cliente").active(false).build());
+            Vehicle vehicle = saveVehicle("ABC-1234", "CG 160");
+
+            mockMvc.perform(authorized(put("/vehicles/" + vehicle.getId()))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(vehicleJson("ABC-1234", inactiveClient.getId())))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /vehicles")
+    class Search {
+
+        @ParameterizedTest
+        @ValueSource(strings = { "ABC-1234", "ABC1234", "bc-12" })
+        @DisplayName("a busca de veículos deve aceitar a placa com e sem hífen")
+        void shouldSearchVehiclesByPlateInBothForms(String search) throws Exception {
+            saveVehicle("ABC1234", "CG 160");
+            saveVehicle("XYZ9876", "Biz 125");
+
+            mockMvc.perform(authorized(get("/vehicles").param("search", search)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content", hasSize(1)));
+            mockMvc.perform(authorized(get("/vehicles").param("search", search).param("active", "true")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content", hasSize(1)));
+        }
+
+        @Test
+        @DisplayName("a busca deve manter o hífen ao procurar pelo modelo")
+        void shouldKeepHyphenWhenSearchingByModel() throws Exception {
+            saveVehicle("ABC1234", "MT-03");
+
+            mockMvc.perform(authorized(get("/vehicles").param("search", "MT-03")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content", hasSize(1)));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /vehicles/license-plate/{plate}")
+    class FindByPlate {
+
+        @ParameterizedTest
+        @ValueSource(strings = { "ABC-1234", "ABC1234", "abc-1234" })
+        @DisplayName("deve encontrar pela placa com e sem hífen")
+        void shouldFindByPlateInBothForms(String plate) throws Exception {
+            saveVehicle("ABC1234", "CG 160");
+
+            mockMvc.perform(authorized(get("/vehicles/license-plate/" + plate)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.licensePlate").value("ABC1234"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /service-orders")
+    class SearchServiceOrders {
+
+        @ParameterizedTest
+        @ValueSource(strings = { "ABC-1234", "ABC1234" })
+        @DisplayName("a busca de ordens de serviço deve aceitar a placa com e sem hífen")
+        void shouldSearchServiceOrdersByPlateInBothForms(String search) throws Exception {
+            Vehicle vehicle = saveVehicle("ABC1234", "CG 160");
+            serviceOrderRepository.save(ServiceOrder.builder()
+                    .client(client)
+                    .vehicle(vehicle)
+                    .user(admin)
+                    .build());
+
+            mockMvc.perform(authorized(get("/service-orders").param("search", search)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content", hasSize(1)));
+            mockMvc.perform(authorized(get("/service-orders").param("search", search).param("status", "OPEN")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content", hasSize(1)));
+        }
+    }
+
+    private Vehicle saveVehicle(String plate, String model) {
+        return vehicleRepository.save(Vehicle.builder()
+                .client(client)
+                .licensePlate(plate)
+                .brand("Honda")
+                .model(model)
+                .build());
+    }
+
+    private ResultActions createVehicle(String plate) throws Exception {
+        return mockMvc.perform(authorized(post("/vehicles"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(vehicleJson(plate)));
+    }
+
+    private String vehicleJson(String plate) {
+        return vehicleJson(plate, client.getId());
+    }
+
+    private String vehicleJson(String plate, Long clientId) {
+        return """
+                {"clientId": %d, "licensePlate": "%s", "brand": "Honda", "model": "CG 160"}
+                """.formatted(clientId, plate);
+    }
+}
