@@ -52,6 +52,8 @@ public class VehicleService {
         Client client = clientRepository.findById(request.clientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente", request.clientId()));
 
+        if (!client.getActive()) throw new BusinessException("Cliente está inativo");
+
         String plate = request.licensePlate().toUpperCase().replace("-", "");
         if (vehicleRepository.existsByLicensePlate(plate)) {
             throw new BusinessException("Um veículo com esta placa já existe");
@@ -72,8 +74,14 @@ public class VehicleService {
     public VehicleResponse update(Long id, VehicleRequest request) {
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Veículo", id));
+
         Client client = clientRepository.findById(request.clientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente", request.clientId()));
+
+        if (!client.getActive() && !client.getId().equals(vehicle.getClient().getId())) {
+            throw new BusinessException("Cliente está inativo");
+        }
+
         String plate = request.licensePlate().toUpperCase().replace("-", "");
         if (!plate.equals(vehicle.getLicensePlate()) && vehicleRepository.existsByLicensePlate(plate)) {
             throw new BusinessException("Um veículo com esta placa já existe");

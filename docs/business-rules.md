@@ -24,7 +24,7 @@ CPF and CNPJ are stored as `000.000.000-00` and `00.000.000/0000-00`, whatever p
 
 License plates must be in the old format (`ABC-1234`, hyphen optional) or Mercosul (`ABC1D23`). They are stored in upper case and without the hyphen.
 
-A vehicle can be registered for an inactive client.
+A vehicle cannot be registered for or transferred to an inactive client. A vehicle that already belongs to one can still be edited.
 
 A vehicle can be transferred to another client. Orders already opened keep the previous client, so editing one that is still editable requires switching it to the new owner.
 

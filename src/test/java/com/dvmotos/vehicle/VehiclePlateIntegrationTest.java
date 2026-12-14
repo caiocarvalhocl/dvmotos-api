@@ -82,6 +82,41 @@ class VehiclePlateIntegrationTest {
                 .andExpect(jsonPath("$.licensePlate").value("ABC1234"));
     }
 
+    @Test
+    @DisplayName("deve rejeitar criação de veículo com cliente inativo")
+    void shouldRejectCreateVehicleWithInactiveClient() throws Exception {
+        client = clientRepository.save(Client.builder().name("Cliente").active(false).build());
+
+        mockMvc.perform(authorized(post("/vehicles"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(vehicleJson("ABC-1234", client.getId())))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("deve aceitar atualização do cadastro do veículo para o mesmo cliente inativo")
+    void shouldAcceptUpdateVehicleWithSameInactiveClient() throws Exception {
+        client = clientRepository.save(Client.builder().name("Cliente").active(false).build());
+        Vehicle vehicle = saveVehicle("ABC-1234", "CG 160");
+
+        mockMvc.perform(authorized(put("/vehicles/" + vehicle.getId()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(vehicleJson("ABC-1234", client.getId())))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("deve rejeitar a transferência do cadastro do veículo para outro cliente inativo")
+    void shouldRejectTransferVehicleForInactiveClient() throws Exception {
+        Client inactiveClient = clientRepository.save(Client.builder().name("Cliente").active(false).build());
+        Vehicle vehicle = saveVehicle("ABC-1234", "CG 160");
+
+        mockMvc.perform(authorized(put("/vehicles/" + vehicle.getId()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(vehicleJson("ABC-1234", inactiveClient.getId())))
+                .andExpect(status().isBadRequest());
+    }
+
     @ParameterizedTest
     @CsvSource({ "ABC-1234, ABC1234", "ABC1234, ABC-1234", "ABC1234, abc-1234" })
     @DisplayName("não deve cadastrar a mesma placa com e sem hífen")
@@ -180,9 +215,13 @@ class VehiclePlateIntegrationTest {
     }
 
     private String vehicleJson(String plate) {
+        return this.vehicleJson(plate, client.getId());
+    }
+
+    private String vehicleJson(String plate, Long clientId) {
         return """
                 {"clientId": %d, "licensePlate": "%s", "brand": "Honda", "model": "CG 160"}
-                """.formatted(client.getId(), plate);
+                """.formatted(clientId, plate);
     }
 
     private MockHttpServletRequestBuilder authorized(MockHttpServletRequestBuilder request) {
