@@ -55,13 +55,6 @@ public class CategoryController {
         return ResponseEntity.ok(categoryService.update(id, request));
     }
 
-    @DeleteMapping("/{id}")
-    @Operation(summary = "Deactivate category")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        categoryService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @PatchMapping("/{id}/toggle-status")
     @Operation(summary = "Toggle category status")
     public ResponseEntity<CategoryResponse> toggleStatus(@PathVariable Long id) {

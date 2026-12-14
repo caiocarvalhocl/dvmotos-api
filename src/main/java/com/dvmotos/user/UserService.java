@@ -104,23 +104,6 @@ public class UserService {
     }
 
     @Transactional
-    public void delete(Long id, Long currentUserId) {
-        ensureNotSelf(id, currentUserId);
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
-        user.setActive(false);
-        userRepository.save(user);
-    }
-
-    @Transactional
-    public UserResponse activate(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
-        user.setActive(true);
-        return UserResponse.fromEntity(userRepository.save(user));
-    }
-
-    @Transactional
     public UserResponse toggleStatus(Long id, Long currentUserId) {
         ensureNotSelf(id, currentUserId);
         User user = userRepository.findById(id)

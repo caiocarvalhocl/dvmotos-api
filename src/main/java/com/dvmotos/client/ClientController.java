@@ -55,19 +55,6 @@ public class ClientController {
         return ResponseEntity.ok(clientService.update(id, request));
     }
 
-    @DeleteMapping("/{id}")
-    @Operation(summary = "Deactivate client")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        clientService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PatchMapping("/{id}/activate")
-    @Operation(summary = "Reactivate client")
-    public ResponseEntity<ClientResponse> activate(@PathVariable Long id) {
-        return ResponseEntity.ok(clientService.activate(id));
-    }
-
     @PatchMapping("/{id}/toggle-status")
     @Operation(summary = "Toggle client active status")
     public ResponseEntity<ClientResponse> toggleStatus(@PathVariable Long id) {

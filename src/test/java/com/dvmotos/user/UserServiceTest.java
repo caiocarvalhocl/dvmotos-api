@@ -285,19 +285,4 @@ class UserServiceTest {
             verify(userRepository, never()).save(any());
         }
     }
-
-    @Nested
-    @DisplayName("delete")
-    class Delete {
-
-        @Test
-        @DisplayName("deve impedir que o usuário desative a própria conta")
-        void shouldNotDeactivateOwnAccount() {
-            assertThatThrownBy(() -> userService.delete(1L, 1L))
-                    .isInstanceOf(BusinessException.class)
-                    .hasMessageContaining("própria conta");
-
-            verify(userRepository, never()).save(any());
-        }
-    }
 }

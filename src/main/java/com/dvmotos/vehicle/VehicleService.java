@@ -105,14 +105,6 @@ public class VehicleService {
     }
 
     @Transactional
-    public void delete(Long id) {
-        Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Veículo", id));
-        vehicle.setActive(false);
-        vehicleRepository.save(vehicle);
-    }
-
-    @Transactional
     public VehicleResponse toggleStatus(Long id) {
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Veículo", id));

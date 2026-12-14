@@ -68,13 +68,6 @@ public class VehicleController {
         return ResponseEntity.ok(vehicleService.update(id, request));
     }
 
-    @DeleteMapping("/{id}")
-    @Operation(summary = "Deactivate vehicle")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        vehicleService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @PatchMapping("/{id}/toggle-status")
     @Operation(summary = "Toggle vehicle active status")
     public ResponseEntity<VehicleResponse> toggleStatus(@PathVariable Long id) {

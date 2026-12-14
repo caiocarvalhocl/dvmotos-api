@@ -65,20 +65,6 @@ public class ClientService {
     }
 
     @Transactional
-    public void delete(Long id) {
-        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente", id));
-        client.setActive(false);
-        clientRepository.save(client);
-    }
-
-    @Transactional
-    public ClientResponse activate(Long id) {
-        Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente", id));
-        client.setActive(true);
-        return ClientResponse.fromEntity(clientRepository.save(client));
-    }
-
-    @Transactional
     public ClientResponse toggleStatus(Long id) {
         Client client = clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente", id));
         client.setActive(!client.getActive());

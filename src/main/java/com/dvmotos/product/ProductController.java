@@ -70,13 +70,6 @@ public class ProductController {
         return ResponseEntity.ok(productService.update(id, request));
     }
 
-    @DeleteMapping("/{id}")
-    @Operation(summary = "Deactivate product")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        productService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @PatchMapping("/{id}/toggle-status")
     @Operation(summary = "Toggle product status")
     public ResponseEntity<ProductResponse> toggleStatus(@PathVariable Long id) {

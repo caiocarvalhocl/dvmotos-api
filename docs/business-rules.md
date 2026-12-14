@@ -14,7 +14,7 @@ Every business rule of the API is recorded here. A change that adds or alters a 
 
 Uniqueness also counts inactive records.
 
-Nothing is physically deleted, except service order items. `DELETE` on clients, vehicles, products, categories and users marks the record as inactive, and it can be reactivated. Deactivating a record does not change the records linked to it: a client's vehicles and a category's products stay active.
+Nothing is physically deleted, except service order items. Clients, vehicles, products, categories and users are marked as inactive and can be reactivated, both through `PATCH /{resource}/{id}/toggle-status`. Deactivating a record does not change the records linked to it: a client's vehicles and a category's products stay active.
 
 ## Clients
 
