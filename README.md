@@ -72,7 +72,7 @@ mvn spring-boot:run
 mvn verify
 ```
 
-The suite has unit tests for the services and request validation, and integration tests with MockMvc against an in-memory H2 database (profile `test`, no external services needed).
+The suite has unit tests for the services and request validation, and integration tests with MockMvc against an in-memory H2 database (profile `test`, no external services needed). See [docs/testing.md](docs/testing.md) for the conventions.
 
 ## Pipeline
 

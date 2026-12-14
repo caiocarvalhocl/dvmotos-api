@@ -16,7 +16,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ServiceOrderRequestValidationTest {
+class ServiceOrderRequestTest {
 
     private static ValidatorFactory validatorFactory;
     private static Validator validator;
@@ -32,18 +32,10 @@ class ServiceOrderRequestValidationTest {
         validatorFactory.close();
     }
 
-    private ServiceOrderRequest requestWithMileage(Integer entryMileage) {
-        return ServiceOrderRequest.builder()
-                .clientId(1L)
-                .vehicleId(1L)
-                .entryMileage(entryMileage)
-                .build();
-    }
-
     @ParameterizedTest
     @NullSource
     @ValueSource(ints = { 0, 15000 })
-    @DisplayName("should accept an empty, zero or positive entry mileage")
+    @DisplayName("deve aceitar quilometragem de entrada vazia, zero ou positiva")
     void shouldAcceptValidMileage(Integer mileage) {
         Set<ConstraintViolation<ServiceOrderRequest>> violations = validator.validate(requestWithMileage(mileage));
 
@@ -51,10 +43,18 @@ class ServiceOrderRequestValidationTest {
     }
 
     @Test
-    @DisplayName("should reject a negative entry mileage")
+    @DisplayName("deve recusar quilometragem de entrada negativa")
     void shouldRejectNegativeMileage() {
         Set<ConstraintViolation<ServiceOrderRequest>> violations = validator.validate(requestWithMileage(-1));
 
         assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("entryMileage"));
+    }
+
+    private ServiceOrderRequest requestWithMileage(Integer entryMileage) {
+        return ServiceOrderRequest.builder()
+                .clientId(1L)
+                .vehicleId(1L)
+                .entryMileage(entryMileage)
+                .build();
     }
 }
