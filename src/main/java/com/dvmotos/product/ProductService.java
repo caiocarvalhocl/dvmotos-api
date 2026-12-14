@@ -112,14 +112,6 @@ public class ProductService {
     }
 
     @Transactional
-    public void delete(Long id) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Produto", id));
-        product.setActive(false);
-        productRepository.save(product);
-    }
-
-    @Transactional
     public ProductResponse toggleStatus(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Produto", id));

@@ -64,14 +64,6 @@ public class CategoryService {
     }
 
     @Transactional
-    public void delete(Long id) {
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + id));
-        category.setActive(false);
-        categoryRepository.save(category);
-    }
-
-    @Transactional
     public CategoryResponse toggleStatus(Long id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada com id: " + id));

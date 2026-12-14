@@ -237,7 +237,8 @@ class GlobalExceptionHandlerIntegrationTest extends IntegrationTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = { "/products", "/service-orders/1" })
+        @ValueSource(strings = { "/products", "/service-orders/1", "/categories/1", "/clients/1",
+                "/products/1", "/users/1", "/vehicles/1" })
         @DisplayName("deve retornar 405 para método não suportado")
         void shouldReturn405ForUnsupportedMethod(String url) throws Exception {
             expectError(authorized(delete(url)), 405, "Método HTTP não suportado para esta rota")

@@ -80,21 +80,6 @@ public class UserController {
         return ResponseEntity.ok(userService.update(id, request, currentUser.getId()));
     }
 
-    @DeleteMapping("/{id}")
-    @Operation(summary = "Deactivate user")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
-        userService.delete(id, currentUser.getId());
-        return ResponseEntity.noContent().build();
-    }
-
-    @PatchMapping("/{id}/activate")
-    @Operation(summary = "Reactivate user")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponse> activate(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.activate(id));
-    }
-
     @PatchMapping("/{id}/toggle-status")
     @Operation(summary = "Toggle user active status")
     @PreAuthorize("hasRole('ADMIN')")
