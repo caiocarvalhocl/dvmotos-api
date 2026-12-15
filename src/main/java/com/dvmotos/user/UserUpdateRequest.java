@@ -2,14 +2,14 @@ package com.dvmotos.user;
 
 import java.util.Locale;
 
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Builder;
 
 @Builder(toBuilder = true)
 public record UserUpdateRequest(
-        @NotBlank(message = "Nome é obrigatório") String name,
+        @NotBlank(message = "Nome é obrigatório") @Size(min = 3, max = 100, message = "Nome deve ter entre 3 e 100 caracteres") String name,
         @NotBlank(message = "E-mail é obrigatório") @Email(message = "E-mail inválido") String email,
         Role role) {
 
