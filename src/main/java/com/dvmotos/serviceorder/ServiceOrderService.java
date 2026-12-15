@@ -105,7 +105,11 @@ public class ServiceOrderService {
 
         Client client = getClientForUpdate(request.clientId(), order);
         Vehicle vehicle = getVehicleForUpdate(request.vehicleId(), order);
-        assertVehicleBelongsToClient(vehicle, client);
+
+        if (!request.clientId().equals(order.getClient().getId())
+                || !request.vehicleId().equals(order.getVehicle().getId())) {
+            assertVehicleBelongsToClient(vehicle, client);
+        }
 
         order.setClient(client);
         order.setVehicle(vehicle);

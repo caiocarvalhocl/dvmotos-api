@@ -26,7 +26,7 @@ License plates must be in the old format (`ABC-1234`, hyphen optional) or Mercos
 
 A vehicle cannot be registered for or transferred to an inactive client. A vehicle that already belongs to one can still be edited.
 
-A vehicle can be transferred to another client. Orders already opened keep the previous client, so editing one that is still editable requires switching it to the new owner.
+A vehicle can be transferred to another client, even with unfinished orders. Orders already opened keep the previous client and can still be edited.
 
 The current mileage cannot be negative. Editing the vehicle can set any value, including a lower one.
 
@@ -78,7 +78,7 @@ stateDiagram-v2
 
 "Edited" covers the order data and its items. Updating the order changes client, vehicle, entry mileage, notes and discount; items are added and removed one by one.
 
-The vehicle must always belong to the client. A client or vehicle that became inactive can stay on an order that already has it, but an inactive one cannot be newly chosen.
+The vehicle must belong to the client when the order is opened and whenever either of them is changed. An order keeps both if the vehicle is transferred later. A client or vehicle that became inactive can stay on an order that already has it, but an inactive one cannot be newly chosen.
 
 The entry mileage is optional and cannot be negative. Completing an order records the completion date, and if the entry mileage is higher than the vehicle's current mileage, the vehicle is updated with it.
 

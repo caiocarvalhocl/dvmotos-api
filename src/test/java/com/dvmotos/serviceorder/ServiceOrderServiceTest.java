@@ -69,7 +69,8 @@ class ServiceOrderServiceTest {
 
     @BeforeEach
     void setUp() {
-        ProductService productService = new ProductService(productRepository, categoryRepository, stockMovementRepository);
+        ProductService productService = new ProductService(productRepository, categoryRepository,
+                stockMovementRepository);
         serviceOrderService = new ServiceOrderService(serviceOrderRepository, serviceOrderItemRepository,
                 clientRepository, vehicleRepository, productRepository, productService);
 
@@ -312,6 +313,21 @@ class ServiceOrderServiceTest {
             stubSave();
 
             assertThatCode(() -> serviceOrderService.update(1L, request(1000L, 1000L, null)))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("deve atualizar a OS para um veículo cujo dono foi alterado")
+        void shouldUpdateServiceOrderForVehicleWhoseOwnerChanged() {
+            Client other = client(12L, true);
+
+            stubClientAndVehicle(client, vehicle);
+            stubOrderForUpdate();
+            vehicle.setClient(other);
+            stubSave();
+
+            assertThatCode(
+                    () -> serviceOrderService.update(order.getId(), request(client.getId(), vehicle.getId(), null)))
                     .doesNotThrowAnyException();
         }
     }
