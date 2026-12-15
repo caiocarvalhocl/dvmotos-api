@@ -103,7 +103,7 @@ The totals are calculated by the API. The discount cannot be negative. Updating 
 
 There are two roles. `ADMIN` manages users; `OPERADOR`, the default for new users, does not. Everything else is open to both.
 
-E-mails are stored in lower case. Passwords have at least 6 characters. The name has 3 to 100 characters when a user is created or edits their own profile; an admin editing a user only has to fill it in.
+E-mails are stored in lower case. Passwords have at least 6 characters. The name has 3 to 100 characters, both on creation and on every edit, by the user or by an admin.
 
 Any user can read and edit their own name and e-mail and change their password, which requires the current one. A role sent in that request is ignored for an operator and rejected for an admin who sends a different one. An admin can set a new password for any user without knowing the current one.
 
