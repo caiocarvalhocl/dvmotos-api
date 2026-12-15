@@ -15,5 +15,6 @@ public record UserUpdateRequest(
 
     public UserUpdateRequest {
         email = email == null ? null : email.toLowerCase(Locale.ROOT).trim();
+        name = name == null ? null : name.trim();
     }
 }

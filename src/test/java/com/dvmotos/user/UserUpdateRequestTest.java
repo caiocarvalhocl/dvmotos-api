@@ -47,7 +47,7 @@ class UserUpdateRequestTest {
         }
 
         static Stream<String> namesOutOfRange() {
-            return Stream.of("a", "Ab", "aB", "a".repeat(101));
+            return Stream.of("a", "Ab", "aB", " A ", "a".repeat(101));
         }
 
         static Stream<String> namesInRange() {
@@ -71,6 +71,12 @@ class UserUpdateRequestTest {
             Set<ConstraintViolation<UserUpdateRequest>> violations = validator.validate(requestWithName(name));
 
             assertThat(violations).isEmpty();
+        }
+
+        @Test
+        @DisplayName("deve remover os espaços do início e do fim do nome")
+        void shouldTrimName() {
+            assertThat(requestWithName("  Bruno  ").name()).isEqualTo("Bruno");
         }
     }
 
