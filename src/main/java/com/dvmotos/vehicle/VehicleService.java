@@ -42,9 +42,11 @@ public class VehicleService {
     }
 
     @Transactional
-    public List<VehicleResponse> findByClient(Long clientId) {
-        return vehicleRepository.findByClientIdAndActiveTrue(clientId).stream()
-                .map(VehicleResponse::fromEntity).collect(Collectors.toList());
+    public List<VehicleResponse> findByClient(Long clientId, boolean includeInactive) {
+        List<Vehicle> vehicles = includeInactive
+                ? vehicleRepository.findByClientId(clientId)
+                : vehicleRepository.findByClientIdAndActiveTrue(clientId);
+        return vehicles.stream().map(VehicleResponse::fromEntity).collect(Collectors.toList());
     }
 
     @Transactional

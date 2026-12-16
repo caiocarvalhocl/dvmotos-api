@@ -133,4 +133,4 @@ Login returns an access token, valid for 24 hours, and a refresh token, valid fo
 | Users          | name, e-mail                                 |
 | Service orders | client name, license plate, vehicle model    |
 
-Lists include inactive records unless filtered. Lookups by barcode or plate also find inactive records; the list of a client's vehicles returns only active ones. The client and vehicle counts include only active records. A category shows how many active products it has, while a client's vehicle total includes inactive vehicles.
+Lists include inactive records unless filtered. Lookups by barcode or plate also find inactive records; the list of a client's vehicles returns only active ones unless `includeInactive=true` is sent, which returns all of them with their `active` flag. The client and vehicle counts include only active records. A category shows how many active products it has, while a client's vehicle total includes inactive vehicles.
