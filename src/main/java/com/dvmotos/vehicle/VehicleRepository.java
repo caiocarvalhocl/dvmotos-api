@@ -19,6 +19,8 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     List<Vehicle> findByClientIdAndActiveTrue(Long clientId);
 
+    List<Vehicle> findByClientId(Long clientId);
+
     @Query("SELECT v FROM Vehicle v WHERE (:active IS NULL OR v.active = :active) AND (LOWER(v.licensePlate) LIKE LOWER(CONCAT('%', :plateSearch, '%')) OR LOWER(v.brand) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(v.model) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<Vehicle> search(@Param("search") String search, @Param("plateSearch") String plateSearch,
             @Param("active") Boolean active, Pageable pageable);

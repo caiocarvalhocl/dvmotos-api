@@ -147,6 +147,48 @@ class VehicleIntegrationTest extends IntegrationTest {
     }
 
     @Nested
+    @DisplayName("GET /vehicles/client/{clientId}")
+    class FindByClient {
+
+        @Test
+        @DisplayName("deve devolver só os veículos ativos quando o parâmetro não é enviado")
+        void shouldReturnOnlyActiveVehiclesByDefault() throws Exception {
+            saveVehicle("ABC1234", "CG 160");
+            saveInactiveVehicle("XYZ9876", "Biz 125");
+
+            mockMvc.perform(authorized(get("/vehicles/client/" + client.getId())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].licensePlate").value("ABC1234"))
+                    .andExpect(jsonPath("$[0].active").value(true));
+        }
+
+        @Test
+        @DisplayName("deve devolver veículos ativos e inativos com includeInactive=true")
+        void shouldReturnActiveAndInactiveVehiclesWhenRequested() throws Exception {
+            saveVehicle("ABC1234", "CG 160");
+            saveInactiveVehicle("XYZ9876", "Biz 125");
+
+            mockMvc.perform(authorized(get("/vehicles/client/" + client.getId()).param("includeInactive", "true")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(2)))
+                    .andExpect(jsonPath("$[?(@.licensePlate == 'ABC1234')].active").value(true))
+                    .andExpect(jsonPath("$[?(@.licensePlate == 'XYZ9876')].active").value(false));
+        }
+
+        @Test
+        @DisplayName("deve devolver só os veículos ativos com includeInactive=false")
+        void shouldReturnOnlyActiveVehiclesWhenIncludeInactiveIsFalse() throws Exception {
+            saveVehicle("ABC1234", "CG 160");
+            saveInactiveVehicle("XYZ9876", "Biz 125");
+
+            mockMvc.perform(authorized(get("/vehicles/client/" + client.getId()).param("includeInactive", "false")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(1)));
+        }
+    }
+
+    @Nested
     @DisplayName("GET /service-orders")
     class SearchServiceOrders {
 
@@ -176,6 +218,16 @@ class VehicleIntegrationTest extends IntegrationTest {
                 .licensePlate(plate)
                 .brand("Honda")
                 .model(model)
+                .build());
+    }
+
+    private Vehicle saveInactiveVehicle(String plate, String model) {
+        return vehicleRepository.save(Vehicle.builder()
+                .client(client)
+                .licensePlate(plate)
+                .brand("Honda")
+                .model(model)
+                .active(false)
                 .build());
     }
 

@@ -45,8 +45,9 @@ public class VehicleController {
 
     @GetMapping("/client/{clientId}")
     @Operation(summary = "List vehicles by client")
-    public ResponseEntity<List<VehicleResponse>> findByClient(@PathVariable Long clientId) {
-        return ResponseEntity.ok(vehicleService.findByClient(clientId));
+    public ResponseEntity<List<VehicleResponse>> findByClient(@PathVariable Long clientId,
+            @RequestParam(defaultValue = "false") boolean includeInactive) {
+        return ResponseEntity.ok(vehicleService.findByClient(clientId, includeInactive));
     }
 
     @GetMapping("/count")
